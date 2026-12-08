@@ -1,6 +1,7 @@
 package io.github.martinwitt.imagedetector.client;
 
 import io.github.martinwitt.imagedetector.ImageDetectorProperties;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import org.kohsuke.github.GHContent;
@@ -29,7 +30,9 @@ public class GitOpsClient {
             String repo = properties.getRepo();
             String branch = properties.getBranch();
             GHRepository repository = gitHub.getRepository(repo);
-            return repository.getFileContent(path, branch).toString();
+            try (var in = repository.getFileContent(path, branch).read()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
         } catch (GHFileNotFoundException e) {
             logger.debug("File not found {}: {}", path, e.getMessage());
             return null;
