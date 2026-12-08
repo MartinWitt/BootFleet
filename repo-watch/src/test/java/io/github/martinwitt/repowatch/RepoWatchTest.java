@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest(properties = "repo-watch.refresh=1h")
+@SpringBootTest(properties = {"repo-watch.refresh=1h", "repo-watch.repos=INRIA/spoon"})
 class RepoWatchTest {
 
     private static final String LISTING =
