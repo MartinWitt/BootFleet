@@ -38,11 +38,11 @@ public class KubernetesClientRuntimeHintsRegistrar implements RuntimeHintsRegist
                         TypeReference.of("io.fabric8.kubernetes.client.impl.KubernetesClientImpl"),
                         MemberCategory.values());
 
-        // Vert.x HTTP client factory
+        // Vert.x 5 HTTP client factory (fabric8 8.x)
         hints.reflection()
                 .registerType(
                         TypeReference.of(
-                                "io.fabric8.kubernetes.client.vertx.VertxHttpClientFactory"),
+                                "io.fabric8.kubernetes.client.vertx5.Vertx5HttpClientFactory"),
                         MemberCategory.values());
 
         // SPI file

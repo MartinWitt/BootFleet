@@ -3,7 +3,7 @@ package io.github.martinwitt.configreloader.aot;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 import io.fabric8.kubernetes.client.impl.KubernetesClientImpl;
-import io.fabric8.kubernetes.client.vertx.VertxHttpClientFactory;
+import io.fabric8.kubernetes.client.vertx5.Vertx5HttpClientFactory;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.springframework.aot.hint.RuntimeHints;
@@ -24,7 +24,7 @@ class MetadataGeneratorTest {
                 .isTrue();
         assertThat(
                         RuntimeHintsPredicates.reflection()
-                                .onType(VertxHttpClientFactory.class)
+                                .onType(Vertx5HttpClientFactory.class)
                                 .test(hints))
                 .isTrue();
         assertThat(

@@ -15,6 +15,12 @@
         "lockFileMaintenance",
       ],
       "automerge": true
+    },
+    {
+      "description": "Spring Cloud must match the Spring Boot minor; update both in one PR, never split by major/minor (Boot 4.2 automerged without Cloud 2026, see #304/#305)",
+      "matchPackageNames": ["org.springframework.boot:**", "org.springframework.cloud:**"],
+      "groupName": "spring boot and spring cloud",
+      "separateMajorMinor": false
     }
   ]
 }
