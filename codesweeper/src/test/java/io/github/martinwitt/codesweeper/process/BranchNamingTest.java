@@ -9,7 +9,8 @@ class BranchNamingTest {
 
     @Test
     void isDeterministicForTheSameFindingAndModel() {
-        SarifFinding finding = new SarifFinding("IgnoreResultOfCall", "msg", "a/b/File.java", 42);
+        SarifFinding finding =
+                new SarifFinding("IgnoreResultOfCall", "msg", "a/b/File.java", 42, "");
 
         assertThat(BranchNaming.branchFor(finding, "qwen2.5-coder:3b"))
                 .isEqualTo(BranchNaming.branchFor(finding, "qwen2.5-coder:3b"));
@@ -17,8 +18,8 @@ class BranchNamingTest {
 
     @Test
     void differsWhenLocationDiffers() {
-        SarifFinding a = new SarifFinding("IgnoreResultOfCall", "msg", "a/b/File.java", 42);
-        SarifFinding b = new SarifFinding("IgnoreResultOfCall", "msg", "a/b/File.java", 43);
+        SarifFinding a = new SarifFinding("IgnoreResultOfCall", "msg", "a/b/File.java", 42, "");
+        SarifFinding b = new SarifFinding("IgnoreResultOfCall", "msg", "a/b/File.java", 43, "");
 
         assertThat(BranchNaming.branchFor(a, "qwen2.5-coder:3b"))
                 .isNotEqualTo(BranchNaming.branchFor(b, "qwen2.5-coder:3b"));
@@ -26,7 +27,8 @@ class BranchNamingTest {
 
     @Test
     void differsWhenModelDiffers() {
-        SarifFinding finding = new SarifFinding("IgnoreResultOfCall", "msg", "a/b/File.java", 42);
+        SarifFinding finding =
+                new SarifFinding("IgnoreResultOfCall", "msg", "a/b/File.java", 42, "");
 
         assertThat(BranchNaming.branchFor(finding, "qwen2.5-coder:3b"))
                 .isNotEqualTo(BranchNaming.branchFor(finding, "gemma4:12b"));
@@ -34,7 +36,8 @@ class BranchNamingTest {
 
     @Test
     void slugifiesRuleIdAndPrefixesWithCodesweeper() {
-        SarifFinding finding = new SarifFinding("Ignore ResultOfCall!", "msg", "a/b/File.java", 1);
+        SarifFinding finding =
+                new SarifFinding("Ignore ResultOfCall!", "msg", "a/b/File.java", 1, "");
 
         assertThat(BranchNaming.branchFor(finding, "qwen2.5-coder:3b"))
                 .startsWith("codesweeper/ignore-resultofcall-");

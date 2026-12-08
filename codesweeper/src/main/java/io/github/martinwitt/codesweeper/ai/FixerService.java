@@ -38,25 +38,33 @@ public class FixerService {
     }
 
     /**
+     * @param snippet the numbered source lines around the finding, inlined so the model does not
+     *     spend a whole turn reading the file first
      * @param previousAttemptRejection the judge's reason for rejecting a prior attempt at this same
      *     finding, or null for a first attempt - fed back in so a retry doesn't repeat the mistake
      */
-    String prompt(SarifFinding finding, String previousAttemptRejection) {
+    String prompt(SarifFinding finding, String snippet, String previousAttemptRejection) {
         String prompt =
                 new PromptTemplate(promptTemplate)
                         .render(
                                 Map.of(
                                         "ruleId", finding.ruleId(),
+                                        "ruleDescription", finding.ruleDescription(),
                                         "message", finding.message(),
                                         "filePath", finding.filePath(),
-                                        "startLine", finding.startLine()));
+                                        "startLine", finding.startLine(),
+                                        "snippet", snippet));
         if (previousAttemptRejection != null) {
             prompt =
-                    "Your previous attempt at this exact fix was reviewed and rejected for this"
-                            + " reason: "
-                            + previousAttemptRejection
-                            + "\n\nTry again, taking that into account.\n\n"
-                            + prompt;
+                    """
+                    Your previous attempt at this exact fix was reviewed and rejected for this \
+                    reason: %s
+
+                    Try again, taking that into account.
+
+                    %s\
+                    """
+                            .formatted(previousAttemptRejection, prompt);
         }
         return prompt;
     }

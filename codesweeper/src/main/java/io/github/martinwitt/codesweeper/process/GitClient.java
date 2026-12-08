@@ -8,6 +8,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,6 +18,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class GitClient {
+
+    private static final Pattern HUNK_HEADER =
+            Pattern.compile("^@@ -(\\d+)(?:,(\\d+))? ", Pattern.MULTILINE);
 
     private final ProcessRunner processRunner;
     private final String authHeader;
@@ -98,6 +103,26 @@ public class GitClient {
     /** Unified diff of every uncommitted change in checkout, across all files. */
     public String diff(Path checkout) {
         return run(checkout, "diff").output();
+    }
+
+    /**
+     * Whether the uncommitted change rewrites or deletes the given line (1-based, numbered as
+     * before the change) of file. Lines only inserted next to it don't count.
+     */
+    public boolean changesLine(Path checkout, String file, int line) {
+        return hunksCover(run(checkout, "diff", "-U0", "--", file).output(), line);
+    }
+
+    static boolean hunksCover(String zeroContextDiff, int line) {
+        Matcher hunk = HUNK_HEADER.matcher(zeroContextDiff);
+        while (hunk.find()) {
+            int start = Integer.parseInt(hunk.group(1));
+            int count = hunk.group(2) == null ? 1 : Integer.parseInt(hunk.group(2));
+            if (line >= start && line < start + count) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private ProcessResult run(Path workDir, String... gitArgs) {

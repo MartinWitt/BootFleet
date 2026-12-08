@@ -25,7 +25,12 @@ import org.springframework.ai.tool.annotation.ToolParam;
 public class ReadOnlyFileTools {
 
     private static final Logger log = LoggerFactory.getLogger(ReadOnlyFileTools.class);
-    private static final int MAX_SEARCH_MATCHES = 200;
+    // Small caps on purpose: every tool result stays in the context for all later turns, and on CPU
+    // inference re-reading a bloated context is what makes a run slow. The @Tool descriptions
+    // repeat these numbers.
+    private static final int MAX_SEARCH_MATCHES = 50;
+    private static final int MAX_LIST_ENTRIES = 100;
+    static final int MAX_READ_LINES = 120;
 
     private final Path checkout;
 
@@ -35,8 +40,11 @@ public class ReadOnlyFileTools {
 
     @Tool(
             description =
-                    "Lists files under a directory in the repo checkout, relative to the repo root,"
-                            + " recursively. Skips .git and target directories.")
+                    """
+                    Lists files under a directory in the repo checkout, relative to the repo \
+                    root, recursively. Skips .git and target directories. Returns at most \
+                    100 entries - list a narrower directory for more.
+                    """)
     public String listFiles(
             @ToolParam(description = "Directory to list, relative to repo root; \"\" for the root")
                     String relativeDir) {
@@ -46,10 +54,20 @@ public class ReadOnlyFileTools {
             return "Not a directory: " + relativeDir;
         }
         try (Stream<Path> walk = Files.walk(dir)) {
-            return walk.filter(Files::isRegularFile)
-                    .filter(this::notInIgnoredDir)
-                    .map(p -> checkout.relativize(p).toString())
-                    .collect(Collectors.joining("\n"));
+            List<String> files =
+                    walk.filter(Files::isRegularFile)
+                            .filter(this::notInIgnoredDir)
+                            .map(p -> checkout.relativize(p).toString())
+                            .limit(MAX_LIST_ENTRIES + 1)
+                            .toList();
+            if (files.size() > MAX_LIST_ENTRIES) {
+                return """
+                %s
+                ... more files not shown, list a narrower directory\
+                """
+                        .formatted(String.join("\n", files.subList(0, MAX_LIST_ENTRIES)));
+            }
+            return String.join("\n", files);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -57,12 +75,12 @@ public class ReadOnlyFileTools {
 
     @Tool(
             description =
-                    "Searches file contents under a directory in the repo checkout for a regex"
-                            + " pattern, recursively. Skips .git and target directories and binary"
-                            + " files. Returns at most "
-                            + MAX_SEARCH_MATCHES
-                            + " matches as \"path:lineNumber: line content\", useful for finding"
-                            + " other callers or usages before fixing a finding.")
+                    """
+                    Searches file contents under a directory in the repo checkout for a \
+                    regex pattern, recursively. Skips .git and target directories and binary \
+                    files. Returns at most 50 matches as "path:lineNumber: line content", \
+                    useful for finding other callers or usages before fixing a finding.
+                    """)
     public String searchFiles(
             @ToolParam(description = "Java regex pattern to search for") String pattern,
             @ToolParam(
@@ -97,21 +115,43 @@ public class ReadOnlyFileTools {
 
     @Tool(
             description =
-                    "Reads the full content of a file in the repo checkout, relative to the repo"
-                        + " root. Each line is prefixed with its 1-based line number followed by a"
-                        + " tab, e.g. \"12\\tSystem.out.println();\", so it can be matched directly"
-                        + " against a finding's reported line number.")
+                    """
+                    Reads lines fromLine to toLine (1-based, inclusive) of a file in the \
+                    repo checkout, at most 120 lines per call. Each line is prefixed with \
+                    its line number followed by a tab, e.g. "12\\tSystem.out.println();", so \
+                    it can be matched against a finding's reported line number. The last \
+                    line says how many lines the file has.
+                    """)
     public String readFile(
-            @ToolParam(description = "File path relative to the repo root") String relativePath) {
-        log.info("tool call: readFile(\"{}\")", relativePath);
+            @ToolParam(description = "File path relative to the repo root") String relativePath,
+            @ToolParam(description = "First line to read, 1-based") int fromLine,
+            @ToolParam(description = "Last line to read, inclusive") int toLine) {
+        log.info("tool call: readFile(\"{}\", {}, {})", relativePath, fromLine, toLine);
+        return numberedLines(resolve(relativePath), fromLine, toLine);
+    }
+
+    /** Lines fromLine..toLine of file, clamped to the file and to {@link #MAX_READ_LINES}. */
+    static String numberedLines(Path file, int fromLine, int toLine) {
+        List<String> lines;
         try {
-            List<String> lines = Files.readAllLines(resolve(relativePath), StandardCharsets.UTF_8);
-            return IntStream.range(0, lines.size())
-                    .mapToObj(i -> (i + 1) + "\t" + lines.get(i))
-                    .collect(Collectors.joining("\n"));
+            lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        int from = Math.max(1, fromLine);
+        int to = Math.min(lines.size(), Math.min(toLine, from + MAX_READ_LINES - 1));
+        if (from > to) {
+            return "No lines in that range; the file has " + lines.size() + " lines";
+        }
+        String numbered =
+                IntStream.rangeClosed(from, to)
+                        .mapToObj(i -> i + "\t" + lines.get(i - 1))
+                        .collect(Collectors.joining("\n"));
+        return """
+        %s
+        [lines %d-%d of %d]\
+        """
+                .formatted(numbered, from, to, lines.size());
     }
 
     private Stream<String> grep(Path file, Pattern regex) {

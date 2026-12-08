@@ -22,6 +22,21 @@ class GitClientTest {
     @TempDir Path checkout;
 
     @Test
+    void onlyHunksThatRewriteALineCoverIt() {
+        String diff =
+                """
+                @@ -42 +42,4 @@ class A
+                @@ -66,0 +70,3 @@ class A
+                @@ -80,2 +84 @@ class A
+                """;
+
+        assertThat(GitClient.hunksCover(diff, 42)).isTrue();
+        assertThat(GitClient.hunksCover(diff, 66)).isFalse(); // pure insertion after 66
+        assertThat(GitClient.hunksCover(diff, 81)).isTrue();
+        assertThat(GitClient.hunksCover(diff, 82)).isFalse();
+    }
+
+    @Test
     void commitAllSetsBotIdentitySoCommitDoesNotNeedAGlobalGitConfig() {
         GitClient gitClient =
                 new GitClient(

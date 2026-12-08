@@ -9,6 +9,7 @@ import io.github.martinwitt.codesweeper.process.ModulePath;
 import io.github.martinwitt.codesweeper.sarif.SarifFinding;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
@@ -28,21 +29,23 @@ import org.springframework.stereotype.Component;
  * Fixes one finding as a graph:
  *
  * <pre>
- * start -> fix -> judge -> test -> publish -> end
- *           ^       |
- *           +-------+  rejected, attempts left
+ * start -> fix -> scope -> judge -> test -> publish -> end
+ *           ^       |        |
+ *           +-------+--------+  rejected, attempts left
  * </pre>
  *
- * Every other outcome (no change, last rejection, failed tests) goes straight to end. Fixer and
- * judge are subagents with isolated conversations, so the judge never sees the fixer's reasoning.
- * Publishing opens a PR for a human to merge. The graph may leave the checkout dirty - the caller
- * discards it.
+ * Scope is a deterministic check, not a model: the fix must touch only the finding's file and
+ * change the reported line itself. Every other outcome (no change, last rejection, failed tests)
+ * goes straight to end. Fixer and judge are subagents with isolated conversations, so the judge
+ * never sees the fixer's reasoning. Publishing opens a PR for a human to merge. The graph may leave
+ * the checkout dirty - the caller discards it.
  */
 @Component
 public class FixAgent {
 
     private static final Logger log = LoggerFactory.getLogger(FixAgent.class);
     static final int MAX_FIX_ATTEMPTS = 2;
+    private static final int SNIPPET_CONTEXT_LINES = 30;
 
     /** What flows along the edges. */
     public record State(
@@ -144,6 +147,7 @@ public class FixAgent {
         Agent<String, JudgeVerdict> judge = judgeService.agent(checkout);
 
         Node<State, State> fix = node("fix", (s, ctx) -> fix(s, ctx, fixer, checkout));
+        Node<State, State> scope = node("scope", (s, ctx) -> scope(s, checkout));
         Node<State, State> review = node("judge", (s, ctx) -> judge(s, ctx, judge, checkout));
         Node<State, State> test = node("test", (s, ctx) -> test(s, checkout));
         Node<State, State> publish = node("publish", (s, ctx) -> publish(s, checkout, repo));
@@ -156,8 +160,15 @@ public class FixAgent {
                         .build(
                                 g ->
                                         g.edge(g.start, fix)
-                                                .conditionalEdge(fix, review, State::changed)
+                                                .conditionalEdge(fix, scope, State::changed)
                                                 .edge(fix, g.end)
+                                                .conditionalEdge(
+                                                        scope, review, s -> s.verdict() == null)
+                                                .conditionalEdge(
+                                                        scope,
+                                                        fix,
+                                                        s -> s.attempts() < MAX_FIX_ATTEMPTS)
+                                                .edge(scope, g.end)
                                                 .conditionalEdge(
                                                         review, test, s -> s.verdict().useful())
                                                 .conditionalEdge(
@@ -194,9 +205,14 @@ public class FixAgent {
                 s.attempts() + 1,
                 MAX_FIX_ATTEMPTS);
         long start = System.currentTimeMillis();
+        String snippet =
+                ReadOnlyFileTools.numberedLines(
+                        checkout.resolve(finding.filePath()),
+                        finding.startLine() - SNIPPET_CONTEXT_LINES,
+                        finding.startLine() + SNIPPET_CONTEXT_LINES);
         String explanation =
                 fixer.nestedResult(
-                                fixerService.prompt(finding, rejection),
+                                fixerService.prompt(finding, snippet, rejection),
                                 ctx,
                                 "fixer",
                                 ExecutionContextPropagation.ISOLATED)
@@ -211,6 +227,39 @@ public class FixAgent {
                     finding.ruleId());
         }
         return s.fixed(explanation, changed, seconds);
+    }
+
+    /**
+     * Rejects fixes that wander off the finding before a model ever reviews them - e.g. PR #320
+     * added null checks below a flagged parameter instead of annotating it, and the judge waved it
+     * through. Clears the verdict on success so a stale rejection from the previous attempt can't
+     * route around the judge.
+     */
+    // ponytail: "must change the reported line" fits every rule Qodana reports for this repo today;
+    // relax it per rule if one shows up whose fix legitimately lives elsewhere.
+    private State scope(State s, Path checkout) {
+        SarifFinding finding = s.finding();
+        List<String> changed = gitClient.changedFiles(checkout);
+        String problem = null;
+        if (!changed.equals(List.of(finding.filePath()))) {
+            problem =
+                    """
+                    The fix changed %s, but only %s may change.\
+                    """
+                            .formatted(changed, finding.filePath());
+        } else if (!gitClient.changesLine(checkout, finding.filePath(), finding.startLine())) {
+            problem =
+                    """
+                    The fix did not change line %d of %s, where the finding is reported, \
+                    so the finding is still there.\
+                    """
+                            .formatted(finding.startLine(), finding.filePath());
+        }
+        if (problem == null) {
+            return s.judged(null, 0);
+        }
+        log.info("Scope check rejected fix for {}: {}", finding.ruleId(), problem);
+        return s.judged(new JudgeVerdict(false, problem), 0);
     }
 
     private State judge(
