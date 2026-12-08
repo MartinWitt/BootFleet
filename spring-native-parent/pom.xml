@@ -22,6 +22,7 @@
     <module>../todo-app</module>
     <module>../notes-app</module>
     <module>../codesweeper</module>
+    <module>../repo-watch</module>
   </modules>
 
   <build>

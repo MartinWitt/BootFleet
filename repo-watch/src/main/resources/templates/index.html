@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repo Watch</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <img src="/favicon.svg" alt="" width="26" height="26">
+  <h1>Repo Watch</h1>
+  <span class="spacer"></span>
+  <button type="button" id="notify" hidden>Enable notifications</button>
+  <button type="button" id="seen">Mark all as seen</button>
+  <form method="post" action="/refresh"><button type="submit" class="primary">Refresh</button></form>
+</header>
+
+<main>
+  <nav class="filters" aria-label="Filters">
+    <div class="group" data-filter="type">
+      <button type="button" value="" aria-pressed="true">All</button>
+      <button type="button" value="pr">Pull requests</button>
+      <button type="button" value="issue">Issues</button>
+    </div>
+    <div class="group" data-filter="state">
+      <button type="button" value="open" aria-pressed="true">Open</button>
+      <button type="button" value="closed">Recently closed</button>
+    </div>
+    <select id="repo" aria-label="Repository" th:if="${multiRepo}">
+      <option value="">All repositories</option>
+      <option th:each="r : ${repos}" th:value="${r}" th:text="${r}"></option>
+    </select>
+    <select id="sort" aria-label="Sort by">
+      <option value="created">Newest first</option>
+      <option value="updated">Recently updated</option>
+    </select>
+    <input type="search" id="q" placeholder="Search title, author, label, #number" aria-label="Search">
+    <label><input type="checkbox" id="bots"> Show bots <span id="botcount" class="muted"></span></label>
+    <label><input type="checkbox" id="unseen"> Only new or updated</label>
+  </nav>
+
+  <div id="board" th:fragment="board">
+    <p class="banner" th:each="s : ${states}" th:if="${s.error() != ''}">
+      <strong th:text="${s.repo()}"></strong>: <span th:text="${s.error()}"></span>
+    </p>
+    <p class="banner info" th:each="s : ${states}" th:if="${s.cutOff()}">
+      <span th:text="${s.repo()}"></span> has more than 100 open pull requests or issues; only the 100 most recently updated of each are listed.
+    </p>
+    <p class="muted summary">
+      <span id="count"></span>
+      <span th:if="${refreshedAt != ''}">· synced with GitHub <time th:datetime="${refreshedAt}"></time></span>
+      <span th:if="${refreshedAt == ''}">· first sync is still running</span>
+    </p>
+
+    <ul class="items">
+      <li th:each="item : ${items}" class="item"
+          th:data-key="|${item.repo()}#${item.number()}|"
+          th:data-repo="${item.repo()}" th:data-type="${item.type()}"
+          th:data-state="${item.open() ? 'open' : 'closed'}" th:data-bot="${item.bot()}"
+          th:data-created="${item.createdAt()}" th:data-updated="${item.updatedAt()}">
+        <span th:class="|status ${item.status()}|" th:text="|${item.type() == 'pr' ? 'PR' : 'Issue'} · ${item.status()}|"></span>
+        <div class="main">
+          <a class="title" th:href="${item.url()}" th:data-detail="|/item/${item.repo()}/${item.number()}|"
+             th:text="${item.title()}"></a>
+          <span class="fresh"></span>
+          <span class="label" th:each="l : ${item.labels()}" th:style="|--c: #${l.color()}|" th:text="${l.name()}"></span>
+          <div class="meta muted">
+            <span th:text="|${item.repo()}#${item.number()}|"></span>
+            · <span th:text="${item.author()}"></span>
+            · opened <time th:datetime="${item.createdAt()}"></time>
+            · updated <time th:datetime="${item.updatedAt()}"></time>
+            <span th:if="${item.comments() > 0}" th:text="|· ${item.comments()} ${item.comments() == 1 ? 'comment' : 'comments'}|"></span>
+          </div>
+        </div>
+        <span th:if="${item.checks() != ''}" th:class="|pill ${item.checks()}|" th:text="|checks: ${item.checks()}|"></span>
+        <span th:if="${item.review() != ''}" th:class="|pill ${item.review()}|" th:text="${item.review()}"></span>
+        <a class="gh" th:href="${item.url()}" target="_blank" rel="noopener" th:aria-label="|Open #${item.number()} on GitHub|">GitHub ↗</a>
+      </li>
+    </ul>
+    <p class="empty muted" id="empty" hidden>Nothing matches these filters.</p>
+  </div>
+</main>
+
+<dialog id="detail" aria-label="Details">
+  <form method="dialog"><button class="close">Close</button></form>
+  <div id="detail-body"></div>
+</dialog>
+</body>
+</html>

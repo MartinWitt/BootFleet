@@ -12,6 +12,7 @@ Spring Boot monorepo — a collection of independent services and utilities.
 | [`mail-summary`](mail-summary/) | Email summarisation service |
 | [`maven-version-mcp`](maven-version-mcp/) | MCP server for Maven artifact version lookups |
 | [`mcp-utils`](mcp-utils/) | Shared utilities for MCP servers |
+| [`repo-watch`](repo-watch/) | Dashboard for new and updated pull requests and issues of watched GitHub repos |
 | [`sequential-thinking-mcp`](sequential-thinking-mcp/) | MCP server for sequential reasoning chains |
 | [`spring-boot-utils`](spring-boot-utils/) | Shared Spring Boot helpers |
 | [`todo-app`](todo-app/) | Example todo application |

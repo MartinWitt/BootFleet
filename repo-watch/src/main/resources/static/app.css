@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f8fa, #0f172a);
+  --card: light-dark(#ffffff, #1e293b);
+  --line: light-dark(#d0d7de, #334155);
+  --text: light-dark(#1f2328, #e2e8f0);
+  --muted: light-dark(#59636e, #94a3b8);
+  --accent: light-dark(#0969da, #60a5fa);
+  --green: light-dark(#1a7f37, #4ade80);
+  --red: light-dark(#cf222e, #f87171);
+  --amber: light-dark(#9a6700, #fbbf24);
+  --purple: light-dark(#8250df, #c084fc);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+body > header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
+h1 { font-size: 1.15rem; margin: 0; }
+.spacer { flex: 1; }
+form { margin: 0; }
+button, select, input[type=search] { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; }
+button, select { cursor: pointer; }
+button.primary, button[aria-pressed=true] { background: #2563eb; border-color: #2563eb; color: #fff; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.group { display: flex; }
+.group button { border-radius: 0; margin-left: -1px; }
+.group button:first-child { border-radius: 6px 0 0 6px; }
+.group button:last-child { border-radius: 0 6px 6px 0; }
+#q { flex: 1; min-width: 220px; }
+.muted { color: var(--muted); }
+.summary { margin: 14px 2px 8px; }
+.banner { border: 1px solid var(--red); border-radius: 6px; padding: 8px 12px; }
+.banner.info { border-color: var(--line); color: var(--muted); }
+.items { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
+.item.is-new { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.item.is-updated { border-left-color: var(--amber); }
+.main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.title { color: var(--text); font-weight: 600; margin-right: 6px; }
+.meta { font-size: 12px; }
+.fresh:not(:empty) { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--amber); margin-right: 6px; }
+.is-new .fresh { color: var(--accent); }
+.label { display: inline-block; font-size: 11px; padding: 0 8px; margin-right: 4px; border-radius: 99px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
+.status, .pill { display: inline-block; flex: none; font-size: 12px; border: 1px solid currentColor; border-radius: 99px; padding: 0 9px; color: var(--muted); white-space: nowrap; }
+.status { min-width: 96px; text-align: center; }
+.open, .success, .approved { color: var(--green); }
+.merged { color: var(--purple); }
+.closed, .failure, .changes-requested { color: var(--red); }
+.pending, .review-required { color: var(--amber); }
+.gh { flex: none; font-size: 12px; }
+.empty { text-align: center; padding: 30px; }
+dialog { width: min(900px, 94vw); max-height: 90vh; padding: 20px 24px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
+dialog::backdrop { background: #0009; }
+dialog > form { float: right; margin-left: 12px; }
+dialog h2 { font-size: 1.2rem; margin: 0 0 6px; }
+.checks { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
+.comment { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; margin-bottom: 12px; }
+.comment header { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.markdown { overflow-wrap: anywhere; }
+.markdown img, .markdown video { max-width: 100%; }
+.markdown pre { overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
+.markdown table { display: block; overflow-x: auto; border-collapse: collapse; }
+.markdown td, .markdown th { border: 1px solid var(--line); padding: 4px 8px; }
+.add { color: var(--green); }
+.del { color: var(--red); }
+@media (max-width: 700px) {
+  .item { flex-wrap: wrap; }
+  .main { flex-basis: 100%; order: -1; }
+}
