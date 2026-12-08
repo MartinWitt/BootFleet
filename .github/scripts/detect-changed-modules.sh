@@ -5,7 +5,7 @@
 #   image_modules=<JSON array of the same, for a GitHub Actions matrix>
 # to stdout, in $GITHUB_OUTPUT format.
 #
-# Rule: a change confined to app module directories is scoped to just those
+# Rule: Markdown files are ignored. A change confined to app module directories is scoped to just those
 # modules. Anything else (shared libs, parent poms, workflow files, docs,
 # unrecognized paths) triggers a full build — app modules never depend on
 # each other, only on the shared libs/parent poms, so this is exhaustive.
@@ -21,7 +21,8 @@ is_app_module() {
   return 1
 }
 
-mapfile -t changed_dirs < <(cut -d/ -f1 | sort -u)
+# Markdown is documentation only and never affects a build or an image.
+mapfile -t changed_dirs < <(grep -v '\.md$' | cut -d/ -f1 | sort -u)
 
 full=false
 touched=()

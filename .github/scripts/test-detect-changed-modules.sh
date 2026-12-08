@@ -37,4 +37,13 @@ assert_contains "$out" "full=false" "two module change should not be full"
 assert_contains "$out" "todo-app" "two module change should include todo-app"
 assert_contains "$out" "service-finder" "two module change should include service-finder"
 
+# Only Markdown changed -> nothing to build
+out=$(printf 'README.md\ntodo-app/README.md\n' | ./detect-changed-modules.sh)
+assert_contains "$out" "full=false" "markdown-only change should not be full"
+assert_contains "$out" 'image_modules=[]' "markdown-only change should build no images"
+
+# Markdown next to code -> the code still counts
+out=$(printf 'README.md\ntodo-app/pom.xml\n' | ./detect-changed-modules.sh)
+assert_contains "$out" 'image_modules=["todo-app"]' "markdown next to code should still scope to the code"
+
 echo "All detect-changed-modules.sh checks passed."
