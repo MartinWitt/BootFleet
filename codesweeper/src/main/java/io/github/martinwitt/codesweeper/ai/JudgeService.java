@@ -4,6 +4,8 @@ import io.github.martinwitt.codesweeper.config.CodesweeperProperties;
 import io.github.martinwitt.codesweeper.sarif.SarifFinding;
 import java.nio.file.Path;
 import java.util.Map;
+import org.springframework.ai.agent.Agent;
+import org.springframework.ai.agent.chatclient.ChatClientAgent;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.stereotype.Service;
@@ -23,19 +25,19 @@ public class JudgeService {
         this.promptTemplate = properties.judgePrompt();
     }
 
-    public JudgeVerdict judge(SarifFinding finding, String diff, Path checkout) {
-        String prompt =
-                new PromptTemplate(promptTemplate)
-                        .render(
-                                Map.of(
-                                        "ruleId", finding.ruleId(),
-                                        "message", finding.message(),
-                                        "filePath", finding.filePath(),
-                                        "diff", diff));
-        return chatClient
-                .prompt(prompt)
-                .tools(new ReadOnlyFileTools(checkout))
-                .call()
-                .entity(JudgeVerdict.class);
+    Agent<String, JudgeVerdict> agent(Path checkout) {
+        return ChatClientAgent.of(
+                chatClient.mutate().defaultTools(new ReadOnlyFileTools(checkout)).build(),
+                JudgeVerdict.class);
+    }
+
+    String prompt(SarifFinding finding, String diff) {
+        return new PromptTemplate(promptTemplate)
+                .render(
+                        Map.of(
+                                "ruleId", finding.ruleId(),
+                                "message", finding.message(),
+                                "filePath", finding.filePath(),
+                                "diff", diff));
     }
 }

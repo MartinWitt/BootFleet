@@ -139,18 +139,13 @@ public class GithubApiClient {
         }
     }
 
-    /**
-     * Opens a ready-for-review PR with GitHub's native auto-merge enabled, so it merges itself once
-     * the branch's required status checks (see repo branch protection) go green.
-     */
-    public String createAutoMergePr(TrustedRepo repo, String branch, String title, String body) {
+    /** Opens a ready-for-review PR. Merging it is left to a human. */
+    public String createPr(TrustedRepo repo, String branch, String title, String body) {
         try {
             GHRepository ghRepo = gitHub.getRepository(repo.fullName());
             GHPullRequest pr =
                     ghRepo.createPullRequest(
                             title, branch, repo.defaultBranch(), body, true, false);
-            pr.enablePullRequestAutoMerge(
-                    null, null, null, null, null, GHPullRequest.MergeMethod.SQUASH);
             return pr.getHtmlUrl().toString();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
