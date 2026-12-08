@@ -240,3 +240,31 @@ inspections:
   - inspection: RedundantFieldInitialization
     enabled: true
     severity: WARNING
+  # Found by the same scan, small correctness and readability fixes
+  - inspection: EqualsUsesNonFinalVariable
+    enabled: true
+    severity: WARNING
+  - inspection: HashCodeUsesNonFinalVariable
+    enabled: true
+    severity: WARNING
+  - inspection: FieldHidesSuperclassField
+    enabled: true
+    severity: WARNING
+  - inspection: SuspiciousGetterSetter
+    enabled: true
+    severity: WARNING
+  - inspection: AssignmentToForLoopParameter
+    enabled: true
+    severity: WARNING
+  - inspection: NestedAssignment
+    enabled: true
+    severity: WARNING
+  - inspection: ConfusingElse
+    enabled: true
+    severity: WARNING
+  - inspection: SimplifiableIfStatement
+    enabled: true
+    severity: WARNING
+  - inspection: InsertLiteralUnderscores
+    enabled: true
+    severity: WARNING
