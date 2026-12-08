@@ -23,6 +23,8 @@ class SarifParserTest {
                     .isEqualTo(
                             "maven-version-mcp/src/main/java/io/github/martinwitt/mavenversionmcp/client/dto/MavenVersioning.java");
             assertThat(finding.startLine()).isEqualTo(42);
+            assertThat(finding.ruleDescription())
+                    .isEqualTo("Reports method calls whose result is ignored.");
         }
     }
 

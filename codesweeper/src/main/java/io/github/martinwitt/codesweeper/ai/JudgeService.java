@@ -36,6 +36,7 @@ public class JudgeService {
                 .render(
                         Map.of(
                                 "ruleId", finding.ruleId(),
+                                "ruleDescription", finding.ruleDescription(),
                                 "message", finding.message(),
                                 "filePath", finding.filePath(),
                                 "diff", diff));

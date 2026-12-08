@@ -8,7 +8,10 @@
           "name": "QDJVM",
           "rules": [
             {
-              "id": "IgnoreResultOfCall"
+              "id": "IgnoreResultOfCall",
+              "fullDescription": {
+                "text": "Reports method calls whose result is ignored."
+              }
             }
           ]
         }

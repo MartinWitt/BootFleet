@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.ai.agent.test.ScriptedChatModel;
@@ -36,6 +37,11 @@ class FixAgentTest {
 
     @TempDir Path checkout;
 
+    @BeforeEach
+    void findingFileExists() throws IOException {
+        Files.writeString(checkout.resolve("A.java"), "old");
+    }
+
     private FixAgent.State run() {
         CodesweeperProperties properties =
                 new CodesweeperProperties(
@@ -52,18 +58,18 @@ class FixAgentTest {
                         advisor,
                         "test:1b");
         return agent.forCheckout(checkout, new TrustedRepo("o/r", "master", "q.yml"))
-                .result(FixAgent.State.of(new SarifFinding("Rule", "msg", "A.java", 1)))
+                .result(FixAgent.State.of(new SarifFinding("Rule", "msg", "A.java", 1, "desc")))
                 .output();
     }
 
     private void fixerChangesAFile() {
         when(git.changedFiles(checkout)).thenReturn(List.of("A.java"));
+        when(git.changesLine(checkout, "A.java", 1)).thenReturn(true);
         when(git.diff(checkout)).thenReturn("-a +b");
     }
 
     @Test
-    void fixerEditsViaToolAndApprovedGreenFixBecomesAPr() throws IOException {
-        Files.writeString(checkout.resolve("A.java"), "old");
+    void fixerEditsViaToolAndApprovedGreenFixBecomesAPr() {
         fixerChangesAFile();
         when(maven.test(any(), any())).thenReturn(true);
         when(github.createPr(any(), any(), any(), any())).thenReturn("url");
@@ -91,6 +97,22 @@ class FixAgentTest {
         verify(git).discardChanges(checkout);
         verify(maven, never()).test(any(), any());
         verify(git, never()).push(any(), any());
+    }
+
+    @Test
+    void fixBesideTheReportedLineIsRetriedWithoutAskingTheJudge() {
+        when(git.changedFiles(checkout)).thenReturn(List.of("A.java"));
+        when(git.changesLine(checkout, "A.java", 1)).thenReturn(false);
+        model.reply("first").reply("second");
+
+        FixAgent.State result = run();
+
+        assertThat(result.attempts()).isEqualTo(FixAgent.MAX_FIX_ATTEMPTS);
+        assertThat(result.verdict().useful()).isFalse();
+        // only the two fixer calls - the judge model was never asked
+        assertThat(model.getPrompts()).hasSize(2);
+        assertThat(model.getPrompts().get(1).getContents()).contains("did not change line 1");
+        verify(maven, never()).test(any(), any());
     }
 
     @Test
