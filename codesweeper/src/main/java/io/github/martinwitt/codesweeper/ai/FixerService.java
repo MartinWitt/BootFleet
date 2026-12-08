@@ -4,7 +4,8 @@ import io.github.martinwitt.codesweeper.config.CodesweeperProperties;
 import io.github.martinwitt.codesweeper.sarif.SarifFinding;
 import java.nio.file.Path;
 import java.util.Map;
-import java.util.stream.Collectors;
+import org.springframework.ai.agent.Agent;
+import org.springframework.ai.agent.chatclient.ChatClientAgent;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.stereotype.Service;
@@ -27,11 +28,20 @@ public class FixerService {
      * <p>Deliberately plain text, not structured output: a JSON-schema response format gives the
      * model an easy way to satisfy the schema by just describing a fix in prose instead of actually
      * calling a file tool - observed happening on both a 3B and a 9B model.
-     *
+     */
+    Agent<String, String> agent(Path checkout) {
+        return ChatClientAgent.of(
+                chatClient
+                        .mutate()
+                        .defaultTools(new ReadOnlyFileTools(checkout), new WriteFileTools(checkout))
+                        .build());
+    }
+
+    /**
      * @param previousAttemptRejection the judge's reason for rejecting a prior attempt at this same
      *     finding, or null for a first attempt - fed back in so a retry doesn't repeat the mistake
      */
-    public FixerOutput fix(SarifFinding finding, Path checkout, String previousAttemptRejection) {
+    String prompt(SarifFinding finding, String previousAttemptRejection) {
         String prompt =
                 new PromptTemplate(promptTemplate)
                         .render(
@@ -48,16 +58,6 @@ public class FixerService {
                             + "\n\nTry again, taking that into account.\n\n"
                             + prompt;
         }
-        // Streamed (not .call()) so TurnLoggerAdvisor can print thinking/answer tokens live as
-        // they're generated, instead of the whole turn appearing silently once it's done.
-        String explanation =
-                chatClient
-                        .prompt(prompt)
-                        .tools(new ReadOnlyFileTools(checkout), new WriteFileTools(checkout))
-                        .stream()
-                        .content()
-                        .collect(Collectors.joining())
-                        .block();
-        return new FixerOutput(explanation);
+        return prompt;
     }
 }
