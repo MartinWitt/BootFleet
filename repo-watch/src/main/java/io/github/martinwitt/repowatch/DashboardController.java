@@ -19,11 +19,12 @@ import org.springframework.web.server.ResponseStatusException;
 @ImportRuntimeHints(DashboardController.TemplateHints.class)
 public class DashboardController {
 
-    /** The templates call record methods through SpEL, which a native image has to know about. */
+    /** What a native image cannot find by itself: SpEL method calls and the query files. */
     static class TemplateHints implements RuntimeHintsRegistrar {
 
         @Override
         public void registerHints(RuntimeHints hints, @Nullable ClassLoader classLoader) {
+            hints.resources().registerPattern("graphql/*.graphql");
             for (Class<?> type :
                     new Class<?>[] {
                         Item.class,

@@ -1,0 +1,36 @@
+# Open items are ordered by last update, so a new comment on an old issue still makes it into the list.
+# ponytail: 100 open PRs/issues and 25 closed ones, no pagination. Add cursors if a watched repo
+# outgrows that; the UI says when the list is cut off.
+query List($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    openPrs: pullRequests(first: 100, states: OPEN, orderBy: {field: UPDATED_AT, direction: DESC}) {
+      totalCount
+      nodes { ...prFields }
+    }
+    closedPrs: pullRequests(first: 25, states: [CLOSED, MERGED], orderBy: {field: UPDATED_AT, direction: DESC}) {
+      nodes { ...prFields }
+    }
+    openIssues: issues(first: 100, states: OPEN, orderBy: {field: UPDATED_AT, direction: DESC}) {
+      totalCount
+      nodes { ...issueFields }
+    }
+    closedIssues: issues(first: 25, states: CLOSED, orderBy: {field: UPDATED_AT, direction: DESC}) {
+      nodes { ...issueFields }
+    }
+  }
+}
+
+fragment prFields on PullRequest {
+  number title url createdAt updatedAt state isDraft reviewDecision
+  author { login __typename }
+  labels(first: 10) { nodes { name color } }
+  comments { totalCount }
+  commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+}
+
+fragment issueFields on Issue {
+  number title url createdAt updatedAt state stateReason
+  author { login __typename }
+  labels(first: 10) { nodes { name color } }
+  comments { totalCount }
+}

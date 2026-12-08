@@ -1,6 +1,9 @@
 package io.github.martinwitt.repowatch;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -8,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -17,57 +21,8 @@ import tools.jackson.databind.JsonNode;
 @Component
 public class GitHubClient {
 
-    private static final String COMMON =
-            "number title url createdAt updatedAt state author { login __typename } "
-                    + "labels(first: 10) { nodes { name color } } comments { totalCount } ";
-    private static final String PR =
-            COMMON
-                    + "isDraft reviewDecision "
-                    + "commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }";
-    private static final String ISSUE = COMMON + "stateReason";
-    private static final String RECENT = "orderBy: {field: UPDATED_AT, direction: DESC}";
-
-    // Ordered by last update, so a new comment on an old issue still makes it into the list.
-    // ponytail: 100 open PRs/issues and 25 closed ones, no pagination. Add cursors if a watched
-    // repo
-    // outgrows that; the UI says when the list is cut off.
-    private static final String LIST_QUERY =
-            """
-            query($owner: String!, $name: String!) {
-              repository(owner: $owner, name: $name) {
-                openPrs: pullRequests(first: 100, states: OPEN, %3$s) { totalCount nodes { %1$s } }
-                closedPrs: pullRequests(first: 25, states: [CLOSED, MERGED], %3$s) { nodes { %1$s } }
-                openIssues: issues(first: 100, states: OPEN, %3$s) { totalCount nodes { %2$s } }
-                closedIssues: issues(first: 25, states: CLOSED, %3$s) { nodes { %2$s } }
-              }
-            }
-            """
-                    .formatted(PR, ISSUE, RECENT);
-
-    private static final String DETAIL_QUERY =
-            """
-            query($owner: String!, $name: String!, $number: Int!) {
-              repository(owner: $owner, name: $name) {
-                issueOrPullRequest(number: $number) {
-                  ... on Issue {
-                    bodyHTML
-                    comments(last: 50) { nodes { author { login } bodyHTML createdAt } }
-                  }
-                  ... on PullRequest {
-                    bodyHTML additions deletions changedFiles
-                    comments(last: 50) { nodes { author { login } bodyHTML createdAt } }
-                    reviews(last: 30) { nodes { author { login } state bodyHTML createdAt } }
-                    commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 60) {
-                      nodes {
-                        ... on CheckRun { name conclusion status detailsUrl }
-                        ... on StatusContext { context state targetUrl }
-                      }
-                    } } } } }
-                  }
-                }
-              }
-            }
-            """;
+    private static final String LIST_QUERY = document("list");
+    private static final String DETAIL_QUERY = document("detail");
 
     /** Open items beyond the first page are not loaded; {@code cutOff} says so. */
     public record Listing(List<Item> items, boolean cutOff) {}
@@ -99,6 +54,15 @@ public class GitHubClient {
         var variables = new java.util.HashMap<>(variables(repo));
         variables.put("number", number);
         return parseDetail(query(DETAIL_QUERY, variables).path("issueOrPullRequest"));
+    }
+
+    private static String document(String name) {
+        try {
+            return new ClassPathResource("graphql/" + name + ".graphql")
+                    .getContentAsString(StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static Map<String, Object> variables(String repo) {
