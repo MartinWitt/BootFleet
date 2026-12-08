@@ -1,0 +1,242 @@
+# Qodana YAML profile: qodana.recommended plus inspections it ships disabled or at
+# INFORMATION level (which Qodana does not report), all raised to WARNING so they reach the
+# report - and through it, codesweeper. Picked for real bugs or small mechanical fixes, partly
+# from a local scan with every inspection enabled. Left out on purpose: global inspections
+# (false positives without the Spring plugin, see qodana.yaml), pure style opinions, metrics,
+# and ones known to misfire here (UnsecureRandomNumberGeneration, ClassCanBeRecord, SystemOutErr).
+name: bootfleet
+baseProfile: qodana.recommended
+inspections:
+  # Probable bugs - each one is a real defect when it fires
+  - inspection: ArrayEquality
+    enabled: true
+    severity: WARNING
+  - inspection: CastConflictsWithInstanceof
+    enabled: true
+    severity: WARNING
+  - inspection: CastToIncompatibleInterface
+    enabled: true
+    severity: WARNING
+  - inspection: ClassNewInstance
+    enabled: true
+    severity: WARNING
+  - inspection: CovariantEquals
+    enabled: true
+    severity: WARNING
+  - inspection: EqualsAndHashcode
+    enabled: true
+    severity: WARNING
+  - inspection: InstanceofIncompatibleInterface
+    enabled: true
+    severity: WARNING
+  - inspection: IteratorNextDoesNotThrowNoSuchElementException
+    enabled: true
+    severity: WARNING
+  - inspection: MisspelledEquals
+    enabled: true
+    severity: WARNING
+  - inspection: NonShortCircuitBoolean
+    enabled: true
+    severity: WARNING
+  - inspection: ObjectToString
+    enabled: true
+    severity: WARNING
+  - inspection: ResultOfObjectAllocationIgnored
+    enabled: true
+    severity: WARNING
+  - inspection: StringConcatenationMissingWhitespace
+    enabled: true
+    severity: WARNING
+  - inspection: SubtractionInCompareTo
+    enabled: true
+    severity: WARNING
+  - inspection: SuspiciousArrayCast
+    enabled: true
+    severity: WARNING
+  - inspection: UnreachableCode
+    enabled: true
+    severity: WARNING
+  - inspection: UseOfPropertiesAsHashtable
+    enabled: true
+    severity: WARNING
+  - inspection: VariableNotUsedInsideIf
+    enabled: true
+    severity: WARNING
+  - inspection: FallthruInSwitchStatement
+    enabled: true
+    severity: WARNING
+  - inspection: BadOddness
+    enabled: true
+    severity: WARNING
+  - inspection: BigDecimalEquals
+    enabled: true
+    severity: WARNING
+  - inspection: OctalAndDecimalIntegersMixed
+    enabled: true
+    severity: WARNING
+  - inspection: SuspiciousLiteralUnderscore
+    enabled: true
+    severity: WARNING
+  - inspection: ExceptionFromCatchWhichDoesntWrap
+    enabled: true
+    severity: WARNING
+  - inspection: NullThrown
+    enabled: true
+    severity: WARNING
+  - inspection: InstanceVariableUninitializedUse
+    enabled: true
+    severity: WARNING
+  - inspection: StaticVariableUninitializedUse
+    enabled: true
+    severity: WARNING
+  - inspection: DoubleBraceInitialization
+    enabled: true
+    severity: WARNING
+  # Threading
+  - inspection: AccessToNonThreadSafeStaticFieldFromInstance
+    enabled: true
+    severity: WARNING
+  - inspection: AwaitNotInLoop
+    enabled: true
+    severity: WARNING
+  - inspection: FieldAccessedSynchronizedAndUnsynchronized
+    enabled: true
+    severity: WARNING
+  - inspection: NonThreadSafeLazyInitialization
+    enabled: true
+    severity: WARNING
+  - inspection: SafeLock
+    enabled: true
+    severity: WARNING
+  - inspection: SharedThreadLocalRandom
+    enabled: true
+    severity: WARNING
+  - inspection: SleepWhileHoldingLock
+    enabled: true
+    severity: WARNING
+  - inspection: SynchronizeOnLock
+    enabled: true
+    severity: WARNING
+  - inspection: SynchronizedOnLiteralObject
+    enabled: true
+    severity: WARNING
+  - inspection: ThreadStartInConstruction
+    enabled: true
+    severity: WARNING
+  - inspection: ThreadStopSuspendResume
+    enabled: true
+    severity: WARNING
+  - inspection: WaitNotInLoop
+    enabled: true
+    severity: WARNING
+  # Resources and security
+  - inspection: IOResource
+    enabled: true
+    severity: WARNING
+  - inspection: ChannelResource
+    enabled: true
+    severity: WARNING
+  - inspection: SocketResource
+    enabled: true
+    severity: WARNING
+  - inspection: JDBCResource
+    enabled: true
+    severity: WARNING
+  - inspection: JDBCExecuteWithNonConstantString
+    enabled: true
+    severity: WARNING
+  - inspection: JDBCPrepareStatementWithNonConstantString
+    enabled: true
+    severity: WARNING
+  - inspection: RuntimeExecWithNonConstantString
+    enabled: true
+    severity: WARNING
+  - inspection: PublicStaticArrayField
+    enabled: true
+    severity: WARNING
+  - inspection: PublicStaticCollectionField
+    enabled: true
+    severity: WARNING
+  # Performance with a mechanical fix
+  - inspection: KeySetIterationMayUseEntrySet
+    enabled: true
+    severity: WARNING
+  - inspection: DynamicRegexReplaceableByCompiledPattern
+    enabled: true
+    severity: WARNING
+  - inspection: MapReplaceableByEnumMap
+    enabled: true
+    severity: WARNING
+  - inspection: SetReplaceableByEnumSet
+    enabled: true
+    severity: WARNING
+  - inspection: FieldMayBeStatic
+    enabled: true
+    severity: WARNING
+  # Modern Java (project is on 25) - small, mechanical, good codesweeper material
+  - inspection: PatternVariableCanBeUsed
+    enabled: true
+    severity: WARNING
+  - inspection: EnhancedSwitchMigration
+    enabled: true
+    severity: WARNING
+  - inspection: DeconstructionCanBeUsed
+    enabled: true
+    severity: WARNING
+  - inspection: SequencedCollectionMethodCanBeUsed
+    enabled: true
+    severity: WARNING
+  - inspection: MathClampMigration
+    enabled: true
+    severity: WARNING
+  - inspection: ReadWriteStringCanBeUsed
+    enabled: true
+    severity: WARNING
+  - inspection: StringRepeatCanBeUsed
+    enabled: true
+    severity: WARNING
+  - inspection: UseCompareMethod
+    enabled: true
+    severity: WARNING
+  - inspection: TextBlockMigration
+    enabled: true
+    severity: WARNING
+  - inspection: UseOfObsoleteDateTimeApi
+    enabled: true
+    severity: WARNING
+  - inspection: ObsoleteCollection
+    enabled: true
+    severity: WARNING
+  # Hygiene
+  - inspection: MissingOverrideAnnotation
+    enabled: true
+    severity: WARNING
+  - inspection: NonStaticFinalLogger
+    enabled: true
+    severity: WARNING
+  # Found by a local all-inspections scan (2026-12-08), real defects with a one-line fix
+  - inspection: StringToUpperWithoutLocale
+    enabled: true
+    severity: WARNING
+  - inspection: ImplicitDefaultCharsetUsage
+    enabled: true
+    severity: WARNING
+  - inspection: SimpleDateFormatWithoutLocale
+    enabled: true
+    severity: WARNING
+  - inspection: AccessToStaticFieldLockedOnInstance
+    enabled: true
+    severity: WARNING
+  # Found by the same scan, mechanical cleanups
+  - inspection: UnnecessaryFullyQualifiedName
+    enabled: true
+    severity: WARNING
+  - inspection: Convert2MethodRef
+    enabled: true
+    severity: WARNING
+  - inspection: UnnecessaryConstructor
+    enabled: true
+    severity: WARNING
+  - inspection: RedundantFieldInitialization
+    enabled: true
+    severity: WARNING

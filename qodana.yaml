@@ -22,90 +22,9 @@ version: "1.0"
 # found" false positives (CI's linter can't resolve freshly-bumped versions like
 # telegrambots-client:10.2.1 against Maven Central - the deps are real, the merged Renovate
 # PRs prove it).
+# The profile file builds on qodana.recommended and raises extra inspections to WARNING.
 profile:
-  base:
-    name: qodana.recommended
-
-# On top of qodana.recommended: inspections it ships disabled, picked from the linter's own rule
-# list (SARIF tool.extensions) for real bugs or small mechanical fixes. Left out on purpose:
-# global inspections (see above), pure style opinions (final everywhere, no break/continue,
-# logger in every class), metrics, and ones known to misfire here (UnsecureRandomNumberGeneration
-# on codesweeper's random pick, ClassCanBeRecord on Spring config classes, SystemOutErr on the
-# stdio MCP servers).
-include:
-  # Probable bugs - each one is a real defect when it fires
-  - name: ArrayEquality
-  - name: CastConflictsWithInstanceof
-  - name: CastToIncompatibleInterface
-  - name: ClassNewInstance
-  - name: CovariantEquals
-  - name: EqualsAndHashcode
-  - name: InstanceofIncompatibleInterface
-  - name: IteratorNextDoesNotThrowNoSuchElementException
-  - name: MisspelledEquals
-  - name: NonShortCircuitBoolean
-  - name: ObjectToString
-  - name: ResultOfObjectAllocationIgnored
-  - name: StringConcatenationMissingWhitespace
-  - name: SubtractionInCompareTo
-  - name: SuspiciousArrayCast
-  - name: UnreachableCode
-  - name: UseOfPropertiesAsHashtable
-  - name: VariableNotUsedInsideIf
-  - name: FallthruInSwitchStatement
-  - name: BadOddness
-  - name: BigDecimalEquals
-  - name: OctalAndDecimalIntegersMixed
-  - name: SuspiciousLiteralUnderscore
-  - name: ExceptionFromCatchWhichDoesntWrap
-  - name: NullThrown
-  - name: InstanceVariableUninitializedUse
-  - name: StaticVariableUninitializedUse
-  - name: DoubleBraceInitialization
-  # Threading
-  - name: AccessToNonThreadSafeStaticFieldFromInstance
-  - name: AwaitNotInLoop
-  - name: FieldAccessedSynchronizedAndUnsynchronized
-  - name: NonThreadSafeLazyInitialization
-  - name: SafeLock
-  - name: SharedThreadLocalRandom
-  - name: SleepWhileHoldingLock
-  - name: SynchronizeOnLock
-  - name: SynchronizedOnLiteralObject
-  - name: ThreadStartInConstruction
-  - name: ThreadStopSuspendResume
-  - name: WaitNotInLoop
-  # Resources and security
-  - name: IOResource
-  - name: ChannelResource
-  - name: SocketResource
-  - name: JDBCResource
-  - name: JDBCExecuteWithNonConstantString
-  - name: JDBCPrepareStatementWithNonConstantString
-  - name: RuntimeExecWithNonConstantString
-  - name: PublicStaticArrayField
-  - name: PublicStaticCollectionField
-  # Performance with a mechanical fix
-  - name: KeySetIterationMayUseEntrySet
-  - name: DynamicRegexReplaceableByCompiledPattern
-  - name: MapReplaceableByEnumMap
-  - name: SetReplaceableByEnumSet
-  - name: FieldMayBeStatic
-  # Modern Java (project is on 25) - small, mechanical, good codesweeper material
-  - name: PatternVariableCanBeUsed
-  - name: EnhancedSwitchMigration
-  - name: DeconstructionCanBeUsed
-  - name: SequencedCollectionMethodCanBeUsed
-  - name: MathClampMigration
-  - name: ReadWriteStringCanBeUsed
-  - name: StringRepeatCanBeUsed
-  - name: UseCompareMethod
-  - name: TextBlockMigration
-  - name: UseOfObsoleteDateTimeApi
-  - name: ObsoleteCollection
-  # Hygiene
-  - name: MissingOverrideAnnotation
-  - name: NonStaticFinalLogger
+  path: .qodana/profile.yaml
 
 projectJDK: "25" #(Applied in CI/CD pipeline)
 # Pinned (not :latest) for CI reproducibility - bump periodically; 2025.3 was two release
