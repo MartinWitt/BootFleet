@@ -43,7 +43,16 @@ jobs:
         with:
           java-version: '25'
           distribution: 'graalvm'
-          cache: 'maven'
+      # Maven artifacts are platform independent, so amd64 and arm64 share one cache. After a pom
+      # change the previous cache is restored and only new artifacts are downloaded, instead of
+      # every matrix job fetching everything from Maven Central at once (429 Too Many Requests).
+      # ponytail: old artifact versions pile up; bump "v1" if the cache grows too large.
+      - name: Cache Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v1-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-v1-
 
       - name: Spotless Check and Verify
         run: |
@@ -75,7 +84,13 @@ jobs:
         with:
           java-version: '25'
           distribution: 'graalvm'
-          cache: 'maven'
+      # same cache as in build-and-test, which runs first and fills it
+      - name: Cache Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-v1-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-v1-
 
       - name: Log in to the Container registry
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
