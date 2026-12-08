@@ -50,18 +50,22 @@ jobs:
       - name: Cache Maven repository
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.m2/repository
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/io/github/martinwitt
           key: maven-v1-${{ hashFiles('**/pom.xml') }}
           restore-keys: maven-v1-
 
+      # install and -Pnative (AOT processing, no native compile) also pull the plugins the image jobs
+      # need, so the cache saved here is complete and the image jobs download nothing themselves.
       - name: Spotless Check and Verify
         run: |
           if [ "${{ needs.changes.outputs.full }}" = "true" ]; then
             mvn -B spotless:check
-            mvn -B verify
+            mvn -B -Pnative install
           elif [ -n "${{ needs.changes.outputs.modules }}" ]; then
             mvn -B -pl "${{ needs.changes.outputs.modules }}" -am -amd spotless:check
-            mvn -B -pl "${{ needs.changes.outputs.modules }}" -am -amd verify
+            mvn -B -pl "${{ needs.changes.outputs.modules }}" -am -amd -Pnative install
           else
             echo "No affected modules — skipping build."
           fi
@@ -88,7 +92,9 @@ jobs:
       - name: Cache Maven repository
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.m2/repository
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/io/github/martinwitt
           key: maven-v1-${{ hashFiles('**/pom.xml') }}
           restore-keys: maven-v1-
 
