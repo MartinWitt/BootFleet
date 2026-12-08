@@ -22,9 +22,9 @@ version: "1.0"
 # found" false positives (CI's linter can't resolve freshly-bumped versions like
 # telegrambots-client:10.2.1 against Maven Central - the deps are real, the merged Renovate
 # PRs prove it).
+# The profile file builds on qodana.recommended and raises extra inspections to WARNING.
 profile:
-  base:
-    name: qodana.recommended
+  path: .qodana/profile.yaml
 
 projectJDK: "25" #(Applied in CI/CD pipeline)
 # Pinned (not :latest) for CI reproducibility - bump periodically; 2025.3 was two release
