@@ -116,6 +116,9 @@ public class GitHubClient {
                         .body(Map.of("query", query, "variables", variables))
                         .retrieve()
                         .body(JsonNode.class);
+        if (response == null) {
+            throw new IllegalStateException("GitHub returned an empty response");
+        }
         JsonNode repository = response.path("data").path("repository");
         if (!repository.isObject()) {
             throw new IllegalStateException(
