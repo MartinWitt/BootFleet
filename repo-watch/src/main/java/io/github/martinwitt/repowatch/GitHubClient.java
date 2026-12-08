@@ -10,7 +10,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -30,9 +29,8 @@ public class GitHubClient {
     private final RestClient rest;
     private final boolean hasToken;
 
-    public GitHubClient(
-            @Value("${repo-watch.api-url}") String apiUrl,
-            @Value("${repo-watch.token}") String token) {
+    public GitHubClient(RepoWatchProperties properties) {
+        String token = properties.token();
         var factory =
                 new JdkClientHttpRequestFactory(
                         HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
@@ -40,7 +38,7 @@ public class GitHubClient {
         this.hasToken = !token.isBlank();
         this.rest =
                 RestClient.builder()
-                        .baseUrl(apiUrl)
+                        .baseUrl(properties.apiUrl())
                         .requestFactory(factory)
                         .defaultHeader("Authorization", "Bearer " + token.strip())
                         .build();

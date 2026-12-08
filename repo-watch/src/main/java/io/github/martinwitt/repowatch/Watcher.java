@@ -6,10 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +16,6 @@ import org.springframework.stereotype.Service;
 public class Watcher {
 
     private static final Logger log = LoggerFactory.getLogger(Watcher.class);
-    private static final Pattern REPO = Pattern.compile("[\\w.-]+/[\\w.-]+");
 
     /**
      * @param error why the last refresh failed, empty if it worked
@@ -30,14 +27,9 @@ public class Watcher {
     private final Map<String, RepoState> states = new ConcurrentHashMap<>();
     private volatile Instant refreshedAt;
 
-    public Watcher(GitHubClient github, @Value("${repo-watch.repos}") List<String> repos) {
-        for (String repo : repos) {
-            if (!REPO.matcher(repo).matches()) {
-                throw new IllegalArgumentException("Not an owner/name repository: " + repo);
-            }
-        }
+    public Watcher(GitHubClient github, RepoWatchProperties properties) {
         this.github = github;
-        this.repos = List.copyOf(repos);
+        this.repos = properties.repos();
     }
 
     // ponytail: in-memory only, a restart just polls again. Which items you have seen lives in the
