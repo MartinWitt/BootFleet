@@ -39,7 +39,10 @@ public class TurnLoggerAdvisor implements CallAdvisor, StreamAdvisor {
 
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
-        ChatClientResponse response = chain.nextCall(java.util.Objects.requireNonNull(request));
+        if (request == null) {
+            throw new IllegalArgumentException("request cannot be null");
+        }
+        ChatClientResponse response = chain.nextCall(request);
         var result = response.chatResponse().getResult();
         if (result == null) {
             log.warn("model returned no result");
@@ -64,6 +67,9 @@ public class TurnLoggerAdvisor implements CallAdvisor, StreamAdvisor {
     @Override
     public Flux<ChatClientResponse> adviseStream(
             ChatClientRequest request, StreamAdvisorChain chain) {
+        if (request == null) {
+            throw new IllegalArgumentException("request cannot be null");
+        }
         return chain.nextStream(request)
                 .doOnNext(
                         response -> {
