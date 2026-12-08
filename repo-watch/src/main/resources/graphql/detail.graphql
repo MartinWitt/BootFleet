@@ -1,0 +1,35 @@
+query Detail($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    issueOrPullRequest(number: $number) {
+      ... on Issue {
+        bodyHTML
+        comments(last: 50) { nodes { ...commentFields } }
+      }
+      ... on PullRequest {
+        bodyHTML additions deletions changedFiles
+        comments(last: 50) { nodes { ...commentFields } }
+        reviews(last: 30) { nodes { author { login } state bodyHTML createdAt } }
+        commits(last: 1) {
+          nodes {
+            commit {
+              statusCheckRollup {
+                contexts(first: 60) {
+                  nodes {
+                    ... on CheckRun { name conclusion status detailsUrl }
+                    ... on StatusContext { context state targetUrl }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+fragment commentFields on IssueComment {
+  author { login }
+  bodyHTML
+  createdAt
+}

@@ -1,0 +1,20 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: repo-watch
+
+repo-watch:
+  # comma separated owner/name list, override with REPO_WATCH_REPOS
+  repos: INRIA/spoon,MartinWitt/BootFleet
+  # a fine-grained token with read-only access to public repositories is enough
+  token: ${GITHUB_TOKEN:}
+  refresh: 5m
+  api-url: https://api.github.com
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true

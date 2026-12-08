@@ -1,0 +1,33 @@
+<article xmlns:th="http://www.thymeleaf.org">
+  <h2><span th:text="${item.title()}"></span> <span class="muted" th:text="|#${item.number()}|"></span></h2>
+  <p class="meta muted">
+    <span th:class="|status ${item.status()}|" th:text="${item.status()}"></span>
+    <span th:text="${item.author()}"></span> opened this <time th:datetime="${item.createdAt()}"></time>
+    <span th:if="${item.type() == 'pr'}">
+      · <span th:text="|${detail.changedFiles()} ${detail.changedFiles() == 1 ? 'file' : 'files'}|"></span>
+      <span class="add" th:text="|+${detail.additions()}|"></span>
+      <span class="del" th:text="|−${detail.deletions()}|"></span>
+    </span>
+    · <a th:href="${item.url()}" target="_blank" rel="noopener">Open on GitHub ↗</a>
+    <span th:if="${item.type() == 'pr'}">· <a th:href="|${item.url()}/files|" target="_blank" rel="noopener">View diff ↗</a></span>
+  </p>
+
+  <ul class="checks">
+    <li th:each="c : ${detail.checks()}">
+      <a th:class="|pill ${c.state()}|" th:href="${c.url()}" target="_blank" rel="noopener"
+         th:text="|${c.name()}: ${c.state()}|"></a>
+    </li>
+  </ul>
+
+  <section class="comment">
+    <div class="markdown" th:utext="${detail.bodyHtml()}"></div>
+  </section>
+  <section class="comment" th:each="c : ${detail.comments()}">
+    <header>
+      <strong th:text="${c.author()}"></strong>
+      <span th:if="${c.kind() != ''}" th:class="|pill ${c.kind()}|" th:text="${c.kind()}"></span>
+      <time class="muted" th:datetime="${c.createdAt()}"></time>
+    </header>
+    <div class="markdown" th:utext="${c.bodyHtml()}"></div>
+  </section>
+</article>
