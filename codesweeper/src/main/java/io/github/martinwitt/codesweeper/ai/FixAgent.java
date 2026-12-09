@@ -10,6 +10,7 @@ import io.github.martinwitt.codesweeper.sarif.SarifFinding;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
@@ -29,23 +30,24 @@ import org.springframework.stereotype.Component;
  * Fixes one finding as a graph:
  *
  * <pre>
- * start -> fix -> scope -> judge -> test -> publish -> end
- *           ^       |        |
- *           +-------+--------+  rejected, attempts left
+ * start -> fix -> scope -> test -> judge -> publish -> end
+ *           ^       |       |       |
+ *           +-------+-------+-------+  rejected, attempts left
  * </pre>
  *
- * Scope is a deterministic check, not a model: the fix must touch only the finding's file and
- * change the reported line itself. Every other outcome (no change, last rejection, failed tests)
- * goes straight to end. Fixer and judge are subagents with isolated conversations, so the judge
- * never sees the fixer's reasoning. Publishing opens a PR for a human to merge. The graph may leave
- * the checkout dirty - the caller discards it.
+ * Scope and test are deterministic checks that run before the model judge: the fix must touch only
+ * the finding's file, change the reported line itself, and build with green tests - a failing build
+ * goes back to the fixer with Maven's errors. Every other outcome (no change, last rejection) goes
+ * straight to end. Fixer and judge are subagents with isolated conversations, so the judge never
+ * sees the fixer's reasoning. Publishing opens a PR for a human to merge. The graph may leave the
+ * checkout dirty - the caller discards it.
  */
 @Component
 public class FixAgent {
 
     private static final Logger log = LoggerFactory.getLogger(FixAgent.class);
     static final int MAX_FIX_ATTEMPTS = 2;
-    private static final int SNIPPET_CONTEXT_LINES = 30;
+    private static final int SNIPPET_CONTEXT_LINES = 8;
 
     /** What flows along the edges. */
     public record State(
@@ -163,21 +165,25 @@ public class FixAgent {
                                                 .conditionalEdge(fix, scope, State::changed)
                                                 .edge(fix, g.end)
                                                 .conditionalEdge(
-                                                        scope, review, s -> s.verdict() == null)
+                                                        scope, test, s -> s.verdict() == null)
                                                 .conditionalEdge(
                                                         scope,
                                                         fix,
                                                         s -> s.attempts() < MAX_FIX_ATTEMPTS)
                                                 .edge(scope, g.end)
+                                                .conditionalEdge(test, review, State::testsPassed)
                                                 .conditionalEdge(
-                                                        review, test, s -> s.verdict().useful())
+                                                        test,
+                                                        fix,
+                                                        s -> s.attempts() < MAX_FIX_ATTEMPTS)
+                                                .edge(test, g.end)
+                                                .conditionalEdge(
+                                                        review, publish, s -> s.verdict().useful())
                                                 .conditionalEdge(
                                                         review,
                                                         fix,
                                                         s -> s.attempts() < MAX_FIX_ATTEMPTS)
                                                 .edge(review, g.end)
-                                                .conditionalEdge(test, publish, State::testsPassed)
-                                                .edge(test, g.end)
                                                 .edge(publish, g.end));
         return GraphAgent.builder(graph).build();
     }
@@ -290,12 +296,18 @@ public class FixAgent {
                         .collect(Collectors.toCollection(LinkedHashSet::new));
         modules.forEach(module -> mavenClient.spotlessApply(checkout, module));
         for (String module : modules) {
-            if (!mavenClient.test(checkout, module)) {
+            Optional<String> failure = mavenClient.test(checkout, module);
+            if (failure.isPresent()) {
                 log.info(
-                        "Tests failed for fix on {} (module {}), discarding",
+                        "Tests failed for fix on {} (module {}), rejecting",
                         s.finding().ruleId(),
                         module == null ? "<repo root>" : module);
-                return s.tested(false);
+                // a rejecting verdict sends Maven's errors back to the fixer like a judge rejection
+                return s.judged(
+                        new JudgeVerdict(
+                                false,
+                                "The fix does not build or its tests fail:\n" + failure.get()),
+                        0);
             }
         }
         return s.tested(true);

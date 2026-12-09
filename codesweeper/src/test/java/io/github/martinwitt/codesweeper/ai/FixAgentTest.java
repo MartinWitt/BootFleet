@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -71,7 +72,7 @@ class FixAgentTest {
     @Test
     void fixerEditsViaToolAndApprovedGreenFixBecomesAPr() {
         fixerChangesAFile();
-        when(maven.test(any(), any())).thenReturn(true);
+        when(maven.test(any(), any())).thenReturn(Optional.empty());
         when(github.createPr(any(), any(), any(), any())).thenReturn("url");
         model.replyWithToolCall(
                         "editFile",
@@ -95,7 +96,6 @@ class FixAgentTest {
         // isolated subagents: the retry does not carry the first attempt's conversation
         assertThat(model.getPrompts().get(2).getInstructions()).hasSize(1);
         verify(git).discardChanges(checkout);
-        verify(maven, never()).test(any(), any());
         verify(git, never()).push(any(), any());
     }
 
@@ -125,12 +125,18 @@ class FixAgentTest {
     }
 
     @Test
-    void failingTestsBlockThePr() {
+    void failingBuildIsRetriedWithMavenErrorsWithoutAskingTheJudge() {
         fixerChangesAFile();
-        when(maven.test(any(), any())).thenReturn(false);
-        model.reply("fixed").reply(APPROVE);
+        when(maven.test(any(), any())).thenReturn(Optional.of("cannot find symbol: class Map"));
+        model.reply("first").reply("second");
 
-        assertThat(run().prUrl()).isNull();
+        FixAgent.State result = run();
+
+        assertThat(result.prUrl()).isNull();
+        assertThat(result.attempts()).isEqualTo(FixAgent.MAX_FIX_ATTEMPTS);
+        // only the two fixer calls - the judge model was never asked
+        assertThat(model.getPrompts()).hasSize(2);
+        assertThat(model.getPrompts().get(1).getContents()).contains("cannot find symbol");
         verify(git, never()).push(any(), any());
     }
 }
