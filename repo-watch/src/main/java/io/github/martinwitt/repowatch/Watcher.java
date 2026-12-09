@@ -34,7 +34,9 @@ public class Watcher {
 
     // ponytail: in-memory only, a restart just polls again. Which items you have seen lives in the
     // browser.
-    @Scheduled(fixedDelayString = "${repo-watch.refresh}")
+    @Scheduled(
+            fixedDelayString = "${repo-watch.refresh}",
+            initialDelayString = "${repo-watch.refresh}")
     public synchronized void refresh() {
         for (String repo : repos) {
             try {
