@@ -99,7 +99,7 @@ public class UpdatePullRequestService {
             List<Integer> versionLines = new ArrayList<>();
             boolean named = false;
             for (int i = start; i < end; i++) {
-                named |= name.matcher(lines[i]).matches();
+                named = named || name.matcher(lines[i]).matches();
                 if (version.matcher(lines[i]).matches()) versionLines.add(i);
             }
             if (named) {
