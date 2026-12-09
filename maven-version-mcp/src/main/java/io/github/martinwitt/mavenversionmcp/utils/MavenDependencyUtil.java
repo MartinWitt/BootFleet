@@ -1,6 +1,7 @@
 package io.github.martinwitt.mavenversionmcp.utils;
 
 import io.github.martinwitt.mavenversionmcp.client.dto.MavenDependencyParts;
+import java.util.regex.Pattern;
 
 /**
  * Utility for parsing Maven dependency strings and constructing Maven repository URLs.
@@ -11,6 +12,8 @@ import io.github.martinwitt.mavenversionmcp.client.dto.MavenDependencyParts;
 public class MavenDependencyUtil {
 
     public static final String MAVEN_CENTRAL_URL = "https://repo1.maven.org/maven2";
+
+    private static final Pattern REGEX_URL = Pattern.compile("/$");
 
     /**
      * Parses a Maven dependency string into its components.
@@ -90,7 +93,7 @@ public class MavenDependencyUtil {
         String groupPath = convertGroupIdToPath(groupId);
         return String.format(
                 "%s/%s/%s/%s/%s-%s.pom",
-                registryUrl.replaceAll("/$", ""),
+                REGEX_URL.matcher(registryUrl).replaceAll(""),
                 groupPath,
                 artifactId,
                 version,
