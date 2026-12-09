@@ -1,0 +1,18 @@
+id: only-derived-queries
+language: java
+severity: error
+files:
+  - "**/src/main/**"
+message: >-
+  DB-Zugriff nur über Spring-Data-Methodennamen (findByX, existsByY, ...). Kein @Query,
+  @NativeQuery, @Modifying, JdbcTemplate/JdbcClient, EntityManager oder DataSource im
+  Produktionscode. Reicht die Namensableitung nicht, Abfrage anders zuschneiden oder
+  nachfragen statt eine Ausnahme einzubauen.
+rule:
+  any:
+    - kind: import_declaration
+      regex: ^import\s+(static\s+)?(org\.springframework\.data\.(jpa|jdbc)\.repository\.(query\.|Query\b|NativeQuery\b|Modifying\b)|jakarta\.persistence\.(NamedQuery|NamedNativeQuery|NamedQueries|EntityManager|Query|TypedQuery)\b|org\.springframework\.jdbc\.|java\.sql\.(Connection|Statement|PreparedStatement|DriverManager)\b|javax\.sql\.DataSource\b)
+    - kind: annotation
+      regex: ^@(org\.springframework\.data\.(jpa|jdbc)\.repository\.(query\.|Query\b|NativeQuery\b|Modifying\b)|jakarta\.persistence\.(NamedQuery|NamedNativeQuery|NamedQueries|EntityManager|Query|TypedQuery)\b|org\.springframework\.jdbc\.|java\.sql\.(Connection|Statement|PreparedStatement|DriverManager)\b|javax\.sql\.DataSource\b)
+    - kind: marker_annotation
+      regex: ^@(org\.springframework\.data\.(jpa|jdbc)\.repository\.(query\.|Query\b|NativeQuery\b|Modifying\b)|jakarta\.persistence\.(NamedQuery|NamedNativeQuery|NamedQueries|EntityManager|Query|TypedQuery)\b|org\.springframework\.jdbc\.|java\.sql\.(Connection|Statement|PreparedStatement|DriverManager)\b|javax\.sql\.DataSource\b)

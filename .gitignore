@@ -13,5 +13,6 @@ application-privat.yaml
 **/application-local.yaml
 *.local.yaml
 .env.local
-.claude
+.claude/*
+!.claude/settings.json
 /.claude/settings.local.json

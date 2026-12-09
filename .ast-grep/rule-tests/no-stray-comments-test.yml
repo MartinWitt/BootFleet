@@ -1,0 +1,21 @@
+id: no-stray-comments
+valid:
+  - |
+    class A {
+      // TODO: später
+      /** Javadoc bleibt. */
+      void a() {}
+      // ponytail: globaler Lock, pro Konto wenn nötig
+      // noinspection unchecked
+    }
+invalid:
+  - |
+    class A {
+      // increment counter
+      void a() {}
+    }
+  - |
+    class A {
+      /* old code */
+      void a() {}
+    }
