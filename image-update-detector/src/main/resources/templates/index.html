@@ -193,6 +193,11 @@
         <div class="dependencies-section">
             <h2>Dependencies</h2>
 
+            <div th:if="${prUrl}" style="padding: 10px; background: #e8f5e9; border-radius: 4px; margin-bottom: 12px;">
+                PR created: <a th:href="${prUrl}" th:text="${prUrl}" target="_blank" rel="noopener"></a>
+            </div>
+            <div th:if="${prError}" style="padding: 10px; background: #ffebee; border-radius: 4px; margin-bottom: 12px;" th:text="${prError}"></div>
+
             <div th:if="${dependencies.isEmpty()}" class="empty-state">
                 <div class="empty-state-icon">📭</div>
                 <p>No dependencies tracked yet. The scanner will pick them up soon...</p>
@@ -212,6 +217,14 @@
                         <div style="font-size: 11px; color: #2e7d32; font-weight: 500; margin-bottom: 4px;">New version available:</div>
                         <div style="font-size: 13px; color: #1b5e20; font-weight: 600;" th:text="${dep['latestVersion']}"></div>
                     </div>
+                    <form th:if="${dep['latestVersion'] != null and dep['latestVersion'] != '' and dep['latestVersion'] != dep['version']}"
+                          method="post" th:action="@{/pr}" style="margin-top: 8px;">
+                        <input type="hidden" name="app" th:value="${dep['app']}">
+                        <input type="hidden" name="name" th:value="${dep['name']}">
+                        <input type="hidden" name="version" th:value="${dep['version']}">
+                        <input type="hidden" name="latestVersion" th:value="${dep['latestVersion']}">
+                        <button type="submit" onclick="this.disabled=true;this.form.submit();">Create PR</button>
+                    </form>
                     <div class="dependency-repo" th:if="${dep['repository']}" th:text="${dep['repository']}"></div>
                     <div class="last-updated" style="margin-top: 10px;">
                         Scanned from GitOps
