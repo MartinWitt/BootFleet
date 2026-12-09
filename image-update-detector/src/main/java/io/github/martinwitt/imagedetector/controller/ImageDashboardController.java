@@ -2,6 +2,7 @@ package io.github.martinwitt.imagedetector.controller;
 
 import io.github.martinwitt.imagedetector.service.HelmChartScanService;
 import io.github.martinwitt.imagedetector.service.HelmVersionCheckService;
+import io.github.martinwitt.imagedetector.service.UpdatePullRequestService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,18 +10,41 @@ import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/")
 public class ImageDashboardController {
     private final HelmChartScanService scanService;
     private final HelmVersionCheckService versionCheckService;
+    private final UpdatePullRequestService prService;
 
     public ImageDashboardController(
-            HelmChartScanService scanService, HelmVersionCheckService versionCheckService) {
+            HelmChartScanService scanService,
+            HelmVersionCheckService versionCheckService,
+            UpdatePullRequestService prService) {
         this.scanService = scanService;
         this.versionCheckService = versionCheckService;
+        this.prService = prService;
+    }
+
+    @PostMapping("/pr")
+    public String createPr(
+            @RequestParam String app,
+            @RequestParam String name,
+            @RequestParam String version,
+            @RequestParam String latestVersion,
+            RedirectAttributes redirect) {
+        try {
+            redirect.addFlashAttribute(
+                    "prUrl", prService.createPr(app, name, version, latestVersion));
+        } catch (Exception e) {
+            redirect.addFlashAttribute("prError", "PR failed: " + e.getMessage());
+        }
+        return "redirect:/";
     }
 
     @GetMapping
