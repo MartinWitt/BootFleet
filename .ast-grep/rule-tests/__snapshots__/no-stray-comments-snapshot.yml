@@ -1,0 +1,14 @@
+id: no-stray-comments
+snapshots:
+  "class A {\n  /* old code */\n  void a() {}\n}\n":
+    labels:
+    - source: /* old code */
+      style: primary
+      start: 12
+      end: 26
+  "class A {\n  // increment counter\n  void a() {}\n}\n":
+    labels:
+    - source: // increment counter
+      style: primary
+      start: 12
+      end: 32

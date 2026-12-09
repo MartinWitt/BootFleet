@@ -1,0 +1,50 @@
+id: only-derived-queries
+snapshots:
+  import jakarta.persistence.EntityManager;:
+    labels:
+    - source: import jakarta.persistence.EntityManager;
+      style: primary
+      start: 0
+      end: 41
+  import javax.sql.DataSource;:
+    labels:
+    - source: import javax.sql.DataSource;
+      style: primary
+      start: 0
+      end: 28
+  import org.springframework.data.jdbc.repository.query.Query;:
+    labels:
+    - source: import org.springframework.data.jdbc.repository.query.Query;
+      style: primary
+      start: 0
+      end: 60
+  import org.springframework.data.jpa.repository.Modifying;:
+    labels:
+    - source: import org.springframework.data.jpa.repository.Modifying;
+      style: primary
+      start: 0
+      end: 57
+  import org.springframework.data.jpa.repository.Query;:
+    labels:
+    - source: import org.springframework.data.jpa.repository.Query;
+      style: primary
+      start: 0
+      end: 53
+  import org.springframework.jdbc.core.JdbcTemplate;:
+    labels:
+    - source: import org.springframework.jdbc.core.JdbcTemplate;
+      style: primary
+      start: 0
+      end: 50
+  import org.springframework.jdbc.core.simple.JdbcClient;:
+    labels:
+    - source: import org.springframework.jdbc.core.simple.JdbcClient;
+      style: primary
+      start: 0
+      end: 55
+  "interface R {\n  @org.springframework.data.jpa.repository.Query(\"select 1\")\n  String one();\n}\n":
+    labels:
+    - source: "@org.springframework.data.jpa.repository.Query(\"select 1\")"
+      style: primary
+      start: 16
+      end: 74

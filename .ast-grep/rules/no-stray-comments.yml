@@ -1,0 +1,13 @@
+id: no-stray-comments
+language: java
+severity: warning
+message: >-
+  Neuer Kommentar: Erklärt er ein WARUM, das der Code nicht selbst zeigt? Wenn er nur WAS
+  beschreibt, löschen oder in einen sprechenden Namen umwandeln. Erlaubt bleiben Javadoc,
+  TODO/FIXME, "ponytail:" und Tool-Marker (noinspection, NOSONAR, @formatter).
+rule:
+  any:
+    - kind: line_comment
+    - kind: block_comment
+  not:
+    regex: ^(//|/\*+)\s*(TODO|FIXME|noinspection|NOSONAR|NOPMD|CHECKSTYLE|SPDX|Copyright|ponytail:|region|endregion|@formatter|\$)|^/\*\*

@@ -33,6 +33,17 @@ jobs:
             git diff --name-only "$BASE" "${{ github.sha }}" | bash .github/scripts/detect-changed-modules.sh >> "$GITHUB_OUTPUT"
           fi
 
+  nogo-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # Keep the version in sync with .github/scripts/nogos-stop-hook.mjs.
+      # Only error-severity rules gate CI; no-stray-comments is a warning for the Claude Stop hook.
+      - name: Rule self-tests
+        run: npx --yes --package @ast-grep/cli@0.51.3 ast-grep test
+      - name: NoGo rules
+        run: npx --yes --package @ast-grep/cli@0.51.3 ast-grep scan --filter only-derived-queries
+
   build-and-test:
     needs: [changes]
     runs-on: ubuntu-latest
