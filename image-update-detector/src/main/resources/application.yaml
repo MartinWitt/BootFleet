@@ -13,8 +13,6 @@ app:
     repo:
     branch:
     token:
-    refresh-interval-ms: ${GITOPS_REFRESH_INTERVAL_MS:300000}
-  helm-check-interval-ms: ${HELM_CHECK_INTERVAL_MS:600000}
 
 logging:
   level:

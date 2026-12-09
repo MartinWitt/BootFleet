@@ -24,7 +24,10 @@ public class ImageDashboardController {
     }
 
     @GetMapping
-    public String index(Model model) {
+    // synchronized: one live scan at a time, parallel page loads would repeat the downloads
+    public synchronized String index(Model model) {
+        scanService.scanHelmCharts();
+        versionCheckService.checkForUpdates();
         Map<String, List<HelmChartScanService.ChartDependency>> scannedApps =
                 scanService.getScannedCharts();
         Map<String, HelmVersionCheckService.ChartInfo> trackedCharts =
