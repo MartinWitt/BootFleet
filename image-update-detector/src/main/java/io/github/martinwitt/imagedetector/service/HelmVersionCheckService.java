@@ -10,7 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -86,12 +85,12 @@ public class HelmVersionCheckService {
         return new Yaml(loaderOptions);
     }
 
-    @Scheduled(fixedDelayString = "${app.helm-check-interval-ms:600000}", initialDelay = 10000)
     public void checkForUpdates() {
         logger.info("Starting Helm version check for {} charts", trackedCharts.size());
 
         try {
-            perRepoCaches.entrySet().removeIf(e -> e.getValue().isExpired());
+            // ponytail: cache only dedupes repos within one run, every run downloads fresh
+            perRepoCaches.clear();
 
             for (Map.Entry<String, ChartInfo> entry : trackedCharts.entrySet()) {
                 String chartId = entry.getKey();
@@ -209,7 +208,7 @@ public class HelmVersionCheckService {
             int versionCount = 0;
             int stableCount = 0;
             int linesAfterChart = 0;
-            final int MAX_LINES_AFTER_CHART = 10000;
+            final int MAX_LINES_AFTER_CHART = 100000;
 
             String line;
             while ((line = buffered.readLine()) != null) {
@@ -262,7 +261,7 @@ public class HelmVersionCheckService {
                     break;
                 }
 
-                if (trimmed.contains("version:") && !inDependencies) {
+                if (trimmed.startsWith("version:") && !inDependencies) {
                     String version = extractVersionValue(trimmed);
                     if (version != null && !version.isEmpty()) {
                         versionCount++;
@@ -359,7 +358,15 @@ public class HelmVersionCheckService {
             return;
         }
         String chartId = appName + "/" + dependencyName;
-        trackedCharts.put(chartId, new ChartInfo(currentVersion, repoUrl, dependencyName));
+        // keep latestVersion found by checkForUpdates, a rescan must not reset it
+        trackedCharts.compute(
+                chartId,
+                (id, existing) ->
+                        existing != null
+                                        && existing.currentVersion().equals(currentVersion)
+                                        && existing.repoUrl().equals(repoUrl)
+                                ? existing
+                                : new ChartInfo(currentVersion, repoUrl, dependencyName));
         logger.debug("Registered chart for tracking: {} (v{})", chartId, currentVersion);
     }
 

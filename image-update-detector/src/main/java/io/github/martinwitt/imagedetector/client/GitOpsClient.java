@@ -9,7 +9,6 @@ import org.kohsuke.github.GHRepository;
 import org.kohsuke.github.GitHub;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -23,7 +22,6 @@ public class GitOpsClient {
         this.gitHub = gitHub;
     }
 
-    @Cacheable(value = "helm-charts", key = "#path")
     public String getFileContent(String path) {
         try {
             String repo = properties.getRepo();
