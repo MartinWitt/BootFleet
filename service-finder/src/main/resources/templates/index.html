@@ -126,7 +126,7 @@
 
         <div id="services-content"
              hx-get="/services"
-             hx-trigger="load, every 30s"
+             hx-trigger="load, every 30s [document.visibilityState === 'visible'], visibilitychange[document.visibilityState === 'visible'] from:document"
              hx-target="this"
              hx-swap="innerHTML">
             <p class="htmx-indicator">Loading services…</p>
