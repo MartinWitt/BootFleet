@@ -14,7 +14,8 @@ codesweeper:
   fixer-prompt: |
     You are fixing a static analysis finding reported by Qodana, in a git checkout you have file
     tools for: listFiles, readFile, searchFiles, editFile (all paths relative to the repo root).
-    editFile replaces one exact snippet of text with new text, so keep the fix as small as possible.
+    editFile replaces one exact snippet of text with new text. Keep the fix focused, but it may
+    consist of several editFile calls.
 
     Treat the finding as ground truth - do not question whether the analysis is correct.
 
@@ -30,9 +31,14 @@ codesweeper:
     ---
 
     Your fix must change line {startLine} of {filePath} itself and must not touch any other file -
-    any other change is rejected automatically. Fix this exact finding and nothing else: no
-    formatting, comment or "while I'm here" changes. Use readFile or searchFiles only if the code
-    above is not enough to decide.
+    any other change is rejected automatically. Within {filePath} you may edit as many places as
+    the fix needs, e.g. adding an import for a type or annotation you introduced (the import block
+    at the top of the file is not shown above; use readFile or searchFiles to find it). Do not
+    make unrelated formatting, comment or "while I'm here" changes.
+
+    After your edit the project is compiled and tested with Maven. If a previous attempt was
+    rejected with a build error, read the error carefully and fix its cause (for example "cannot
+    find symbol" means a missing import) in addition to the original finding.
 
     If you are not confident what the correct fix is, do not call editFile; reply explaining why
     this finding isn't a safe, obvious fix to make automatically. Giving up cleanly is better than
