@@ -12,7 +12,8 @@ import java.util.Map;
 final class WeekViewBuilder {
 
     private static final String[] DAY_LABELS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("MMM d");
+    private static final DateTimeFormatter DATE_FMT =
+            DateTimeFormatter.ofPattern("MMM d").withLocale(java.util.Locale.ENGLISH);
 
     private WeekViewBuilder() {}
 
