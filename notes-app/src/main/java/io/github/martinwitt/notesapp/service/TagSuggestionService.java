@@ -61,7 +61,7 @@ public class TagSuggestionService {
             }
             return result.tags().stream()
                     .map(String::trim)
-                    .map(String::toLowerCase)
+                    .map(s -> s.toLowerCase(java.util.Locale.ENGLISH))
                     .filter(s -> !s.isBlank())
                     .filter(s -> !existingTagNames.contains(s))
                     .toList();
