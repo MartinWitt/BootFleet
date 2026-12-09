@@ -25,6 +25,11 @@
     <module>../repo-watch</module>
   </modules>
 
+  <properties>
+    <!-- Netty 4.2 on Java 25 frees direct buffers via Arena.ofShared(), which GraalVM 25 disables by default -->
+    <native.extraBuildArgs>-H:+UnlockExperimentalVMOptions -H:+SharedArenaSupport -H:-UnlockExperimentalVMOptions</native.extraBuildArgs>
+  </properties>
+
   <build>
     <pluginManagement>
       <plugins>
@@ -71,6 +76,9 @@
             <artifactId>native-maven-plugin</artifactId>
             <configuration>
               <classesDirectory>${project.build.outputDirectory}</classesDirectory>
+              <buildArgs>
+                <buildArg>${native.extraBuildArgs}</buildArg>
+              </buildArgs>
               <exclusions>
                 <exclusion>
                   <groupId>org.springframework.boot</groupId>
@@ -90,6 +98,13 @@
           <plugin>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-maven-plugin</artifactId>
+            <configuration>
+              <image>
+                <env>
+                  <BP_NATIVE_IMAGE_BUILD_ARGUMENTS>${native.extraBuildArgs}</BP_NATIVE_IMAGE_BUILD_ARGUMENTS>
+                </env>
+              </image>
+            </configuration>
             <executions>
               <execution>
                 <id>process-aot</id>
