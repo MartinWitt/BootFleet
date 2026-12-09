@@ -314,7 +314,7 @@ public class HelmVersionCheckService {
     }
 
     private boolean isStableVersion(String version) {
-        String lower = version.toLowerCase();
+        String lower = version.toLowerCase(java.util.Locale.ROOT);
         return !lower.matches(".*(-alpha|-beta|-rc|v?0\\.0\\.0|-dev|-snapshot|-next|\\*|\\?).*");
     }
 
