@@ -45,7 +45,7 @@ public class NoteService {
 
     @Transactional
     public Tag ensureTag(String name) {
-        String normalized = name == null ? "" : name.trim().toLowerCase();
+        String normalized = name == null ? "" : name.trim().toLowerCase(java.util.Locale.ENGLISH);
         return tagRepository
                 .findByName(normalized)
                 .orElseGet(() -> tagRepository.save(new Tag(normalized)));
