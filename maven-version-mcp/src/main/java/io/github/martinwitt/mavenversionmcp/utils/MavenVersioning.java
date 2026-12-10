@@ -32,7 +32,9 @@ public class MavenVersioning {
     // Qualifier priority (higher number = more stable)
     private static final int SNAPSHOT_PRIORITY = 0;
     private static final int ALPHA_PRIORITY = 1;
+    private static final Pattern ALPHA_PATTERN = Pattern.compile("a\\d*");
     private static final int BETA_PRIORITY = 2;
+    private static final Pattern LOWER_BETA_PATTERN = Pattern.compile("b\\d*");
     private static final int RC_PRIORITY = 3;
     private static final int RELEASE_PRIORITY = 4;
 
@@ -158,13 +160,13 @@ public class MavenVersioning {
         }
 
         // Treat "alpha" and shorthand forms like "a", "a1", "a01" as alpha.
-        boolean isAlphaShorthand = lowerQualifier.matches("a\\d*");
+        boolean isAlphaShorthand = ALPHA_PATTERN.matcher(lowerQualifier).matches();
         if (lowerQualifier.contains("alpha") || isAlphaShorthand) {
             return ALPHA_PRIORITY;
         }
 
         // Treat "beta" and shorthand forms like "b", "b1", "b02" as beta.
-        boolean isBetaShorthand = lowerQualifier.matches("b\\d*");
+        boolean isBetaShorthand = LOWER_BETA_PATTERN.matcher(lowerQualifier).matches();
         if (lowerQualifier.contains("beta") || isBetaShorthand) {
             return BETA_PRIORITY;
         }
