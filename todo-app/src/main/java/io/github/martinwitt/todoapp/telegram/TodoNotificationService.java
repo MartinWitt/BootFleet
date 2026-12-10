@@ -35,7 +35,8 @@ import org.telegram.telegrambots.meta.generics.TelegramClient;
 class TodoNotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(TodoNotificationService.class);
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    private static final DateTimeFormatter DATE_FMT =
+            DateTimeFormatter.ofPattern("dd.MM.yyyy").withLocale(java.util.Locale.ENGLISH);
 
     private final TodoService todoService;
     private final TelegramClient telegramClient;
