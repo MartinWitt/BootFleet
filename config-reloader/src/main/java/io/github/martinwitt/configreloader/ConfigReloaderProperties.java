@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class ConfigReloaderProperties {
 
     private String enabledAnnotation;
-    private boolean dryRun = false;
+    private boolean dryRun;
     private String watchMode = "annotation"; // "annotation" or "all"
 
     public String getEnabledAnnotation() {
