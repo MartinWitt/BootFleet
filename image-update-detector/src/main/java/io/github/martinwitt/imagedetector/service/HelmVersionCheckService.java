@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
@@ -164,7 +165,7 @@ public class HelmVersionCheckService {
         try {
             return restTemplate.execute(
                     indexUrl,
-                    org.springframework.http.HttpMethod.GET,
+                    HttpMethod.GET,
                     clientHttpRequest -> {},
                     clientHttpResponse -> {
                         String contentLength =
