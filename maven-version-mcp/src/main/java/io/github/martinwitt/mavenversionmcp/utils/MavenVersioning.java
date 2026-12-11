@@ -100,7 +100,7 @@ public class MavenVersioning {
      * @return true if the version contains SNAPSHOT qualifier
      */
     public static boolean isSnapshot(String version) {
-        return version.toUpperCase().contains("SNAPSHOT");
+        return version.toUpperCase(java.util.Locale.ROOT).contains("SNAPSHOT");
     }
 
     /**
