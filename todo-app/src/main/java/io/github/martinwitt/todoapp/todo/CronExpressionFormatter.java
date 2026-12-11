@@ -36,7 +36,8 @@ final class CronExpressionFormatter {
 
     static String describe(String cron) {
         if (cron == null || cron.isBlank()) return "";
-        String[] p = cron.trim().split("\\s+");
+        java.util.regex.Pattern PATTERN_SPLIT = java.util.regex.Pattern.compile("\\s+");
+        String[] p = PATTERN_SPLIT.split(cron.trim());
         if (p.length < CRON_FIELD_COUNT) return cron;
 
         String min = p[0], hour = p[1], dom = p[2], dow = p[4];
