@@ -106,7 +106,7 @@ public class MavenMetadataService {
         if (versions.isEmpty()) {
             return "";
         }
-        return versions.stream().max((v1, v2) -> MavenVersioning.compare(v1, v2)).orElse("");
+        return versions.stream().max(MavenVersioning::compare).orElse("");
     }
 
     /**
