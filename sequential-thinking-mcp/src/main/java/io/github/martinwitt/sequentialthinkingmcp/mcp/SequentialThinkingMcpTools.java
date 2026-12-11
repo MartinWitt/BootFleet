@@ -422,11 +422,7 @@ public class SequentialThinkingMcpTools {
                             + " Call this once you have finished all reasoning steps and optionally"
                             + " verified your hypothesis. After this call the session is closed"
                             + " and no more thoughts can be added.")
-    public CompleteThinkingResult completeThinking(
-            @McpToolParam(description = "The thinking session ID", required = true)
-                    String sessionId,
-            @McpToolParam(description = "The final answer or conclusion", required = false)
-                    String finalAnswer) {
+    public CompleteThinkingResult completeThinking(String sessionId, String finalAnswer) {
 
         logger.info("Completing thinking session {}", sessionId);
 
