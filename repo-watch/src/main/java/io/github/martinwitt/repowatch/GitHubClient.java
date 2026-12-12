@@ -101,7 +101,10 @@ public class GitHubClient {
             for (JsonNode node : connection.path("nodes")) {
                 items.add(parseItem(repo, type, node));
             }
-            cutOff |= connection.path("totalCount").asInt(0) > connection.path("nodes").size();
+            cutOff =
+                    cutOff
+                            || connection.path("totalCount").asInt(0)
+                                    > connection.path("nodes").size();
         }
         return new Listing(List.copyOf(items), cutOff);
     }
