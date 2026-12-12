@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.yaml.snakeyaml.LoaderOptions;
@@ -22,7 +21,6 @@ public class HelmVersionCheckService {
 
     private final Map<String, ChartInfo> trackedCharts = new ConcurrentHashMap<>();
     private final Map<String, CacheEntry> perRepoCaches = new ConcurrentHashMap<>();
-    private final org.springframework.web.client.RestTemplate restTemplate;
 
     private record CacheEntry(Map<String, String> cache, long timestamp) {
         CacheEntry(Map<String, String> cache) {
@@ -72,9 +70,6 @@ public class HelmVersionCheckService {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(10000);
         factory.setReadTimeout(30000);
-        this.restTemplate =
-                new org.springframework.web.client.RestTemplate(
-                        new BufferingClientHttpRequestFactory(factory));
     }
 
     private Yaml createYamlParser() {
@@ -162,32 +157,43 @@ public class HelmVersionCheckService {
     private String fetchLatestChartVersionStreaming(String indexUrl, String chartName)
             throws IOException {
         try {
-            return restTemplate.execute(
-                    indexUrl,
-                    org.springframework.http.HttpMethod.GET,
-                    clientHttpRequest -> {},
-                    clientHttpResponse -> {
-                        String contentLength =
-                                clientHttpResponse.getHeaders().getFirst("Content-Length");
-                        if (contentLength != null) {
-                            try {
-                                long size = Long.parseLong(contentLength);
-                                if (size > MAX_INDEX_SIZE) {
-                                    logger.warn(
-                                            "Helm index.yaml too large ({}MB) from {}, skipping",
-                                            size / (1024 * 1024),
-                                            indexUrl);
-                                    return null;
-                                }
-                            } catch (NumberFormatException e) {
-                                logger.debug("Could not parse Content-Length from {}", indexUrl);
-                            }
-                        }
+            SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+            factory.setConnectTimeout(10000);
+            factory.setReadTimeout(30000);
 
-                        try (InputStream is = clientHttpResponse.getBody()) {
-                            return parseLatestVersionFromStream(is, chartName);
-                        }
-                    });
+            // Create a basic HTTP GET request manually
+            java.net.HttpURLConnection connection =
+                    (java.net.HttpURLConnection) new java.net.URL(indexUrl).openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(30000);
+
+            int responseCode = connection.getResponseCode();
+            if (responseCode != 200) {
+                logger.warn(
+                        "Failed to fetch chart versions from {}: HTTP {}", indexUrl, responseCode);
+                return null;
+            }
+
+            String contentLength = connection.getHeaderField("Content-Length");
+            if (contentLength != null) {
+                try {
+                    long size = Long.parseLong(contentLength);
+                    if (size > MAX_INDEX_SIZE) {
+                        logger.warn(
+                                "Helm index.yaml too large ({}MB) from {}, skipping",
+                                size / (1024 * 1024),
+                                indexUrl);
+                        return null;
+                    }
+                } catch (NumberFormatException e) {
+                    logger.debug("Could not parse Content-Length from {}", indexUrl);
+                }
+            }
+
+            try (InputStream is = connection.getInputStream()) {
+                return parseLatestVersionFromStream(is, chartName);
+            }
         } catch (Exception e) {
             logger.warn("Failed to fetch chart versions from {}: {}", indexUrl, e.getMessage());
             throw new IOException(
