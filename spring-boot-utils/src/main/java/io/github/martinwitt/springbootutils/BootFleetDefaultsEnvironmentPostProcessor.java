@@ -2,6 +2,7 @@ package io.github.martinwitt.springbootutils;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.EnvironmentPostProcessor;
 import org.springframework.boot.SpringApplication;
 import org.springframework.core.Ordered;
@@ -34,7 +35,7 @@ public class BootFleetDefaultsEnvironmentPostProcessor
 
     @Override
     public void postProcessEnvironment(
-            ConfigurableEnvironment environment, SpringApplication application) {
+            @NonNull ConfigurableEnvironment environment, @NonNull SpringApplication application) {
         if (environment.getPropertySources().contains(PROPERTY_SOURCE_NAME)) {
             return;
         }
