@@ -121,8 +121,16 @@ public class TodoController {
         String deadlineDate = "";
         String deadlineTime = "";
         if (t.getDeadline() != null) {
-            deadlineDate = t.getDeadline().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-            deadlineTime = t.getDeadline().format(DateTimeFormatter.ofPattern("HH:mm"));
+            deadlineDate =
+                    t.getDeadline()
+                            .format(
+                                    DateTimeFormatter.ofPattern("yyyy-MM-dd")
+                                            .withLocale(java.util.Locale.US));
+            deadlineTime =
+                    t.getDeadline()
+                            .format(
+                                    DateTimeFormatter.ofPattern("HH:mm")
+                                            .withLocale(java.util.Locale.US));
         }
         List<String> tagNames = t.getTags().stream().map(Tag::getName).toList();
         String cron = t.getCronExpression() != null ? t.getCronExpression() : "";
