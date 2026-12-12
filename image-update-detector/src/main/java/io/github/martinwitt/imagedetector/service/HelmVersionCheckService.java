@@ -198,7 +198,7 @@ public class HelmVersionCheckService {
     private String parseLatestVersionFromStream(InputStream inputStream, String chartName)
             throws IOException {
         try (InputStreamReader reader = new InputStreamReader(inputStream);
-                java.io.BufferedReader buffered = new java.io.BufferedReader(reader, 16384)) {
+                java.io.BufferedReader buffered = new java.io.BufferedReader(reader, 16_384)) {
 
             String latestVersion = null;
             boolean foundChart = false;
