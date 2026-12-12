@@ -51,6 +51,7 @@ public class Tag {
 
     @Override
     public int hashCode() {
-        return Objects.hash(name);
+        final String nameCopy = this.name;
+        return Objects.hash(nameCopy);
     }
 }
