@@ -56,8 +56,6 @@ public class Note {
         updatedAt = LocalDateTime.now();
     }
 
-    public Note() {}
-
     public Long getId() {
         return id;
     }
