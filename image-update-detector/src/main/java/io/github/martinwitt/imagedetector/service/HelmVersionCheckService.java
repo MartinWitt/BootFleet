@@ -18,7 +18,7 @@ import org.yaml.snakeyaml.Yaml;
 public class HelmVersionCheckService {
     private static final Logger logger = LoggerFactory.getLogger(HelmVersionCheckService.class);
     private static final int MAX_INDEX_SIZE = 100 * 1024 * 1024;
-    private static final long REPO_CACHE_TTL_MS = 3600000;
+    private static final long REPO_CACHE_TTL_MS = 3_600_000;
 
     private final Map<String, ChartInfo> trackedCharts = new ConcurrentHashMap<>();
     private final Map<String, CacheEntry> perRepoCaches = new ConcurrentHashMap<>();
