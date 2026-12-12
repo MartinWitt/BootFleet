@@ -151,7 +151,7 @@ public class MavenVersioning {
             return RELEASE_PRIORITY;
         }
 
-        String lowerQualifier = qualifier.toLowerCase();
+        String lowerQualifier = qualifier.toLowerCase(java.util.Locale.ENGLISH);
 
         if (lowerQualifier.contains("snapshot")) {
             return SNAPSHOT_PRIORITY;
