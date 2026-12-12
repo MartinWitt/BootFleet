@@ -1,5 +1,6 @@
 package io.github.martinwitt.configreloader;
 
+import io.github.martinwitt.configreloader.domain.model.WorkloadId;
 import io.github.martinwitt.configreloader.domain.service.ConfigResourceRepository;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -32,7 +33,7 @@ public class StatsController {
                                 r -> {
                                     String deploymentNames =
                                             r.dependentWorkloads().stream()
-                                                    .map(w -> w.toQualifiedName())
+                                                    .map(WorkloadId::toQualifiedName)
                                                     .collect(Collectors.joining(", "));
                                     return Map.of(
                                             "namespace",
