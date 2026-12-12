@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** Builds the Mon–Sun week view model: recurring todos by cron weekday, one-time by deadline. */
@@ -13,7 +14,7 @@ final class WeekViewBuilder {
 
     private static final String[] DAY_LABELS = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
     private static final DateTimeFormatter DATE_FMT =
-            DateTimeFormatter.ofPattern("MMM d").withLocale(java.util.Locale.ENGLISH);
+            DateTimeFormatter.ofPattern("MMM d").withLocale(Locale.ENGLISH);
 
     private WeekViewBuilder() {}
 
