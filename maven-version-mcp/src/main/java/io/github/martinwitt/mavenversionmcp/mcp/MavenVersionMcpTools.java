@@ -42,10 +42,8 @@ public class MavenVersionMcpTools {
                      production pom.xml dependencies.\
                     """)
     public VersionResult getLatestVersion(
-            @McpToolParam(description = "Maven groupId (e.g., com.google.inject)", required = true)
-                    String groupId,
-            @McpToolParam(description = "Maven artifactId (e.g., guice)", required = true)
-                    String artifactId) {
+            @McpToolParam(description = "Maven groupId (e.g., com.google.inject)") String groupId,
+            @McpToolParam(description = "Maven artifactId (e.g., guice)") String artifactId) {
 
         logger.info("Getting latest version for {}:{}", groupId, artifactId);
         String latest = metadataService.getLatestVersion(groupId, artifactId);
