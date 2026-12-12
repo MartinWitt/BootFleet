@@ -18,7 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 public class McpApiKeyFilter extends OncePerRequestFilter {
 
-    private static final Logger logger = LoggerFactory.getLogger(McpApiKeyFilter.class);
+    private static final Logger log = LoggerFactory.getLogger(McpApiKeyFilter.class);
 
     private final McpApiKeyProperties properties;
 
@@ -37,7 +37,7 @@ public class McpApiKeyFilter extends OncePerRequestFilter {
             String providedKey = request.getHeader(properties.getHeaderName());
 
             if (properties.getApiKey() == null || !properties.getApiKey().equals(providedKey)) {
-                logger.warn(
+                log.warn(
                         "Rejected request to {} – invalid or missing API key in header '{}'",
                         pathToCheck,
                         properties.getHeaderName());
