@@ -71,7 +71,7 @@ final class CronExpressionFormatter {
             return days;
         }
         for (String part : field.split(",")) {
-            part = part.trim();
+            String partTrimmed = part.trim();
             if (part.contains("-")) {
                 String[] range = part.split("-", 2);
                 try {
