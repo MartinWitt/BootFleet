@@ -71,7 +71,7 @@ public class HelmVersionCheckService {
     public HelmVersionCheckService() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(10000);
-        factory.setReadTimeout(30000);
+        factory.setReadTimeout(30_000);
         this.restTemplate =
                 new org.springframework.web.client.RestTemplate(
                         new BufferingClientHttpRequestFactory(factory));
