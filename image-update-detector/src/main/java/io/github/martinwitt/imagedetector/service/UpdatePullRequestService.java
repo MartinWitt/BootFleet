@@ -78,7 +78,7 @@ public class UpdatePullRequestService {
      * the named dependency matches oldVersion.
      */
     static String bumpVersion(String yaml, String dep, String oldVersion, String newVersion) {
-        String[] lines = yaml.split("\\R", -1);
+        String[] lines = java.util.regex.Pattern.compile("\\R").split(yaml, -1);
         String eol = yaml.contains("\r\n") ? "\r\n" : "\n";
         Pattern name =
                 Pattern.compile(
