@@ -8,7 +8,7 @@ public class ImageDetectorProperties {
     private String repo;
     private String branch;
     private String token;
-    private long refreshIntervalMs = 300000;
+    private long refreshIntervalMs = 300_000;
 
     public String getRepo() {
         return repo;
