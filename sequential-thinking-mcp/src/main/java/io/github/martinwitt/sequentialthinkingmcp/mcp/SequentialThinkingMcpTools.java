@@ -383,9 +383,8 @@ public class SequentialThinkingMcpTools {
             return HypothesisStatus.VERIFIED;
         } else if (confidence > MEDIUM_CONFIDENCE_THRESHOLD) {
             return HypothesisStatus.TESTING;
-        } else {
-            return HypothesisStatus.PROPOSED;
         }
+        return HypothesisStatus.PROPOSED;
     }
 
     @McpTool(
