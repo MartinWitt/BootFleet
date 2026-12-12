@@ -47,8 +47,6 @@ public class Todo {
 
     private LocalDateTime lastCompletedAt;
 
-    public Todo() {}
-
     public boolean isRecurring() {
         return cronExpression != null && !cronExpression.isBlank();
     }
