@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.regex.Pattern;
 
 /**
  * Deterministic branch name per finding and model, so re-running codesweeper doesn't open duplicate
@@ -15,9 +16,12 @@ public final class BranchNaming {
 
     private BranchNaming() {}
 
+    private static final Pattern NON_ALPHANUMERIC = Pattern.compile("[^a-z0-9]+");
+    private static final Pattern NON_ALPHANUMERIC_MODEL = Pattern.compile("[^a-z0-9]+");
+
     public static String branchFor(SarifFinding finding, String model) {
-        String slug = finding.ruleId().toLowerCase().replaceAll("[^a-z0-9]+", "-");
-        String modelSlug = model.toLowerCase().replaceAll("[^a-z0-9]+", "-");
+        String slug = NON_ALPHANUMERIC.matcher(finding.ruleId().toLowerCase()).replaceAll("-");
+        String modelSlug = NON_ALPHANUMERIC_MODEL.matcher(model.toLowerCase()).replaceAll("-");
         String hash = shortHash(finding.filePath() + ":" + finding.startLine() + ":" + model);
         return "codesweeper/" + slug + "-" + modelSlug + "-" + hash;
     }
