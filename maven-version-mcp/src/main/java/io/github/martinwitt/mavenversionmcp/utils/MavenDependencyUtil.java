@@ -1,6 +1,7 @@
 package io.github.martinwitt.mavenversionmcp.utils;
 
 import io.github.martinwitt.mavenversionmcp.client.dto.MavenDependencyParts;
+import java.util.regex.Pattern;
 
 /**
  * Utility for parsing Maven dependency strings and constructing Maven repository URLs.
@@ -60,7 +61,9 @@ public class MavenDependencyUtil {
         String groupPath = convertGroupIdToPath(groupId);
         return String.format(
                 "%s/%s/%s/maven-metadata.xml",
-                registryUrl.replaceAll("/$", ""), // Remove trailing slash if present
+                Pattern.compile("/$")
+                        .matcher(registryUrl)
+                        .replaceAll(""), // Remove trailing slash if present
                 groupPath,
                 artifactId);
     }
