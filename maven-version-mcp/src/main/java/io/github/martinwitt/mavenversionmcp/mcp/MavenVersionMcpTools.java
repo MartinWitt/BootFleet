@@ -65,8 +65,7 @@ public class MavenVersionMcpTools {
                      production dependency updates.\
                     """)
     public VersionResult getLatestStableVersion(
-            @McpToolParam(description = "Maven groupId (e.g., com.google.inject)", required = true)
-                    String groupId,
+            @McpToolParam(description = "Maven groupId (e.g., com.google.inject)") String groupId,
             @McpToolParam(description = "Maven artifactId (e.g., guice)", required = true)
                     String artifactId) {
 
