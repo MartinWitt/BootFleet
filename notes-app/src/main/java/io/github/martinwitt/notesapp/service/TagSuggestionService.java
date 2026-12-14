@@ -30,7 +30,7 @@ public class TagSuggestionService {
     public List<String> suggestTags(Note note) {
         Set<String> existingTagNames =
                 note.getTags().stream()
-                        .map(t -> t.getName().toLowerCase())
+                        .map(t -> t.getName().toLowerCase(java.util.Locale.ENGLISH))
                         .collect(Collectors.toSet());
         return suggestTags(note.getTitle(), note.getContent(), existingTagNames);
     }
