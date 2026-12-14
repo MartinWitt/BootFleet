@@ -124,7 +124,9 @@ public class UpdatePullRequestService {
         return String.join(eol, lines);
     }
 
+    private static final Pattern SLUG_PATTERN = Pattern.compile("[^a-z0-9.]+");
+
     private static String slug(String s) {
-        return s.toLowerCase().replaceAll("[^a-z0-9.]+", "-");
+        return SLUG_PATTERN.matcher(s.toLowerCase()).replaceAll("-");
     }
 }
