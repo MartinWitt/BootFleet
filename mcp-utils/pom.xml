@@ -9,7 +9,7 @@
   <artifactId>mcp-utils</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   <name>mcp utils</name>
-  <description>MCP utilities - autoconfiguration for API key authentication on MCP/SSE endpoints</description>
+  <description>MCP utilities - autoconfiguration for OAuth 2.0 bearer-token authentication on MCP/SSE endpoints</description>
 
   <dependencies>
     <dependency>
@@ -40,6 +40,10 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-oauth2-jose</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework</groupId>
