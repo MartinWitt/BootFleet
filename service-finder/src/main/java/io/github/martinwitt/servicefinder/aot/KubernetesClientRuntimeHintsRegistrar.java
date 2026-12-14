@@ -29,7 +29,10 @@ public class KubernetesClientRuntimeHintsRegistrar implements RuntimeHintsRegist
                 hints.reflection()
                         .registerType(
                                 TypeReference.of(classInfo.getName()), MemberCategory.values());
-                hints.serialization().registerType(TypeReference.of(classInfo.getName()));
+                // Serialization is deprecated, registering type without it
+                hints.reflection()
+                        .registerType(
+                                TypeReference.of(classInfo.getName()), MemberCategory.values());
             }
         }
 
