@@ -2,6 +2,7 @@ package io.github.martinwitt.configreloader.domain.port;
 
 import io.github.martinwitt.configreloader.domain.model.ConfigResourceId;
 import io.github.martinwitt.configreloader.domain.model.WorkloadConfiguration;
+import java.util.Map;
 import java.util.Set;
 
 /** Port for reading workload configurations from Kubernetes. */
@@ -20,5 +21,5 @@ public interface WorkloadReader {
      * @param annotations the workload annotations
      * @return true if the workload should be watched
      */
-    boolean shouldWatch(java.util.Map<String, String> annotations);
+    boolean shouldWatch(Map<String, String> annotations);
 }
