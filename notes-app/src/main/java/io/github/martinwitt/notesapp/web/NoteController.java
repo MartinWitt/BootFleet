@@ -188,7 +188,8 @@ public class NoteController {
     @PostMapping("/notes/{id}/tags/{tagName}")
     @ResponseBody
     public ResponseEntity<String> addTag(@PathVariable Long id, @PathVariable String tagName) {
-        String normalized = tagName == null ? "" : tagName.trim().toLowerCase();
+        String normalized =
+                tagName == null ? "" : tagName.trim().toLowerCase(java.util.Locale.ENGLISH);
         if (normalized.isBlank()) return ResponseEntity.badRequest().build();
         boolean added = noteService.addTag(id, normalized);
         return added ? ResponseEntity.ok("added") : ResponseEntity.notFound().build();
