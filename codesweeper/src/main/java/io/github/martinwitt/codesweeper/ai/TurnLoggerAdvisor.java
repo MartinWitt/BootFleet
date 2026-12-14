@@ -1,5 +1,6 @@
 package io.github.martinwitt.codesweeper.ai;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClientRequest;
@@ -38,7 +39,8 @@ public class TurnLoggerAdvisor implements CallAdvisor, StreamAdvisor {
     private String model;
 
     @Override
-    public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
+    public ChatClientResponse adviseCall(
+            @Nullable ChatClientRequest request, CallAdvisorChain chain) {
         ChatClientResponse response = chain.nextCall(java.util.Objects.requireNonNull(request));
         var result = response.chatResponse().getResult();
         if (result == null) {
