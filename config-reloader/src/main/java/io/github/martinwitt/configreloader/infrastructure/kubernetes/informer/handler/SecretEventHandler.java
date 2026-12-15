@@ -6,6 +6,7 @@ import io.github.martinwitt.configreloader.application.service.ConfigResourceUpd
 import io.github.martinwitt.configreloader.domain.model.ConfigResourceId;
 import io.github.martinwitt.configreloader.domain.model.ConfigResourceType;
 import io.micrometer.core.annotation.Counted;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,12 +33,12 @@ public class SecretEventHandler implements ResourceEventHandler<Secret> {
         String namespace = newSecret.getMetadata().getNamespace();
         String name = newSecret.getMetadata().getName();
 
+        // Metadata-only updates (labels, annotations, owner refs, resync) bump resourceVersion too;
+        // only a content change should restart workloads.
         if (oldSecret != null
-                && oldSecret
-                        .getMetadata()
-                        .getResourceVersion()
-                        .equals(newSecret.getMetadata().getResourceVersion())) {
-            logger.trace("Secret {}/{} updated but resourceVersion unchanged", namespace, name);
+                && Objects.equals(oldSecret.getData(), newSecret.getData())
+                && Objects.equals(oldSecret.getStringData(), newSecret.getStringData())) {
+            logger.trace("Secret {}/{} updated but data unchanged", namespace, name);
             return;
         }
 
