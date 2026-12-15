@@ -1,0 +1,25 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+
+# mcp.security.oauth.* (issuer-uri, audience, jwk-set-uri) comes from the environment, see mcp-utils.
+upstream:
+  uri: http://127.0.0.1:3000
+
+spring:
+  cloud:
+    # RefreshScope cannot be AOT-processed (native image)
+    refresh:
+      enabled: false
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: upstream
+              uri: ${upstream.uri}
+              predicates:
+                - Path=/**
+              filters:
+                # the upstream must not see the Keycloak token; Origin would trip its browser check
+                - RemoveRequestHeader=Authorization
+                - RemoveRequestHeader=Origin
