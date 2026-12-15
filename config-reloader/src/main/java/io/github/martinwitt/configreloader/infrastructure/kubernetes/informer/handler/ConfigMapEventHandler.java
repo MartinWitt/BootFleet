@@ -6,6 +6,7 @@ import io.github.martinwitt.configreloader.application.service.ConfigResourceUpd
 import io.github.martinwitt.configreloader.domain.model.ConfigResourceId;
 import io.github.martinwitt.configreloader.domain.model.ConfigResourceType;
 import io.micrometer.core.annotation.Counted;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,12 +33,12 @@ public class ConfigMapEventHandler implements ResourceEventHandler<ConfigMap> {
         String namespace = newConfigMap.getMetadata().getNamespace();
         String name = newConfigMap.getMetadata().getName();
 
+        // Metadata-only updates (labels, annotations, owner refs, resync) bump resourceVersion too;
+        // only a content change should restart workloads.
         if (oldConfigMap != null
-                && oldConfigMap
-                        .getMetadata()
-                        .getResourceVersion()
-                        .equals(newConfigMap.getMetadata().getResourceVersion())) {
-            logger.trace("ConfigMap {}/{} updated but resourceVersion unchanged", namespace, name);
+                && Objects.equals(oldConfigMap.getData(), newConfigMap.getData())
+                && Objects.equals(oldConfigMap.getBinaryData(), newConfigMap.getBinaryData())) {
+            logger.trace("ConfigMap {}/{} updated but data unchanged", namespace, name);
             return;
         }
 
