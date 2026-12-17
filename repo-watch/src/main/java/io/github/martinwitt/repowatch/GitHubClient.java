@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -49,7 +50,7 @@ public class GitHubClient {
     }
 
     public Detail detail(String repo, int number) {
-        var variables = new java.util.HashMap<>(variables(repo));
+        var variables = new HashMap<>(variables(repo));
         variables.put("number", number);
         return parseDetail(query(DETAIL_QUERY, variables).path("issueOrPullRequest"));
     }
