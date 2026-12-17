@@ -1,6 +1,7 @@
 package io.github.martinwitt.mcputils;
 
 import java.util.List;
+import java.util.regex.Pattern;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -33,6 +34,8 @@ public record McpOAuthProperties(
         String jwkSetUri,
         List<String> protectedPaths) {
 
+    private static final Pattern ISSUE_PATTERN = Pattern.compile("/+$");
+
     public McpOAuthProperties {
         if (protectedPaths == null) {
             protectedPaths = List.of("/mcp", "/sse");
@@ -43,6 +46,6 @@ public record McpOAuthProperties(
         if (jwkSetUri != null && !jwkSetUri.isBlank()) {
             return jwkSetUri;
         }
-        return issuerUri.replaceAll("/+$", "") + "/protocol/openid-connect/certs";
+        return ISSUE_PATTERN.matcher(issuerUri).replaceAll("") + "/protocol/openid-connect/certs";
     }
 }
