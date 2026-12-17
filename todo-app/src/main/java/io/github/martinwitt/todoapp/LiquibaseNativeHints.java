@@ -11,7 +11,8 @@ import org.springframework.aot.hint.TypeReference;
 public class LiquibaseNativeHints implements RuntimeHintsRegistrar {
 
     @Override
-    public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
+    public void registerHints(
+            RuntimeHints hints, @org.jspecify.annotations.Nullable ClassLoader classLoader) {
         try (ScanResult scanResult =
                 new ClassGraph()
                         .enableClassInfo()
