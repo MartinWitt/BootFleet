@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * mcp:
  *   security:
  *     oauth:
- *       issuer-uri: https://keycloak.example.com/realms/private
+ *       issuer-uri: <a href="https://keycloak.example.com/realms/private">https://keycloak.example.com/realms/private</a>
  *       audience: https://my-mcp.example.com
  *       jwk-set-uri: http://keycloak.auth.svc:8080/realms/private/protocol/openid-connect/certs  # optional
  *       enabled: false   # local development only; default true, startup fails if issuer/audience are missing
