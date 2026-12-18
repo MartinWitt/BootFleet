@@ -323,7 +323,7 @@ public class HelmVersionCheckService {
 
     private VersionParts parseVersion(String version) {
         try {
-            String clean = version.replaceAll("[^0-9.]", "");
+            String clean = VERSION_PATTERN.matcher(version).replaceAll("");
             String[] parts = clean.split("\\.");
             int major = parts.length > 0 ? Integer.parseInt(parts[0]) : 0;
             int minor = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
@@ -333,6 +333,9 @@ public class HelmVersionCheckService {
             return new VersionParts(0, 0, 0);
         }
     }
+
+    private static final java.util.regex.Pattern VERSION_PATTERN =
+            java.util.regex.Pattern.compile("[^0-9.]", java.util.regex.Pattern.LITERAL);
 
     private record VersionParts(int major, int minor, int patch)
             implements Comparable<VersionParts> {
