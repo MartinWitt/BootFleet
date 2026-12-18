@@ -46,7 +46,9 @@ public class Tag {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Tag tag = (Tag) o;
-        return Objects.equals(name, tag.name);
+        String localName = name;
+        String otherName = tag.name;
+        return Objects.equals(localName, otherName);
     }
 
     @Override
