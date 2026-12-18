@@ -16,8 +16,9 @@ public final class BranchNaming {
     private BranchNaming() {}
 
     public static String branchFor(SarifFinding finding, String model) {
-        String slug = finding.ruleId().toLowerCase().replaceAll("[^a-z0-9]+", "-");
-        String modelSlug = model.toLowerCase().replaceAll("[^a-z0-9]+", "-");
+        String slug =
+                finding.ruleId().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
+        String modelSlug = model.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
         String hash = shortHash(finding.filePath() + ":" + finding.startLine() + ":" + model);
         return "codesweeper/" + slug + "-" + modelSlug + "-" + hash;
     }
