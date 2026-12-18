@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 
@@ -22,7 +23,7 @@ public class HelmVersionCheckService {
 
     private final Map<String, ChartInfo> trackedCharts = new ConcurrentHashMap<>();
     private final Map<String, CacheEntry> perRepoCaches = new ConcurrentHashMap<>();
-    private final org.springframework.web.client.RestTemplate restTemplate;
+    private final RestTemplate restTemplate;
 
     private record CacheEntry(Map<String, String> cache, long timestamp) {
         CacheEntry(Map<String, String> cache) {
