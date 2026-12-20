@@ -14,7 +14,7 @@ public class AiConfig {
         // The shared Ollama pod defaults to a 16384-token context window; multi-file tool-calling
         // fixes can outgrow that, so ask for more headroom explicitly rather than relying on the
         // pod-wide default other consumers of that instance also rely on.
-        return builder.defaultOptions(OllamaChatOptions.builder().disableThinking().numCtx(32768))
+        return builder.defaultOptions(OllamaChatOptions.builder().disableThinking().numCtx(32_768))
                 .defaultAdvisors(turnLoggerAdvisor)
                 .build();
     }
