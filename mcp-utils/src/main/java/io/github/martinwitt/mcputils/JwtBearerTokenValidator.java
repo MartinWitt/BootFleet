@@ -45,7 +45,7 @@ public class JwtBearerTokenValidator {
         return new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(issuer),
                 new JwtClaimValidator<Collection<String>>(
-                        JwtClaimNames.AUD, aud -> aud != null && aud.contains(audience)));
+                        JwtClaimNames.AUD, aud -> aud.contains(audience)));
     }
 
     public boolean isValid(String token) {
