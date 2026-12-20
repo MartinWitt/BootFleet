@@ -208,7 +208,7 @@ public class HelmVersionCheckService {
             int versionCount = 0;
             int stableCount = 0;
             int linesAfterChart = 0;
-            final int MAX_LINES_AFTER_CHART = 100000;
+            final int MAX_LINES_AFTER_CHART = 100_000;
 
             String line;
             while ((line = buffered.readLine()) != null) {
