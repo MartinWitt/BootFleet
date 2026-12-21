@@ -105,7 +105,7 @@ public class UpdatePullRequestService {
             if (named) {
                 for (int i : versionLines) {
                     Matcher m = version.matcher(lines[i]);
-                    m.matches();
+                    boolean matches = m.matches();
                     lines[i] = m.group(1) + m.group(2) + newVersion + m.group(2) + m.group(3);
                     replaced++;
                 }
