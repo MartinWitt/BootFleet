@@ -1,6 +1,7 @@
 package io.github.martinwitt.mavenversionmcp.utils;
 
 import io.github.martinwitt.mavenversionmcp.client.dto.MavenDependencyParts;
+import java.util.regex.Pattern;
 
 /**
  * Utility for parsing Maven dependency strings and constructing Maven repository URLs.
@@ -11,6 +12,8 @@ import io.github.martinwitt.mavenversionmcp.client.dto.MavenDependencyParts;
 public class MavenDependencyUtil {
 
     public static final String MAVEN_CENTRAL_URL = "https://repo1.maven.org/maven2";
+
+    private static final Pattern VERSION_PATTERN = Pattern.compile("[\\w.\\-]+");
 
     /**
      * Parses a Maven dependency string into its components.
@@ -133,6 +136,6 @@ public class MavenDependencyUtil {
             return false;
         }
         // Maven versions typically contain numbers and dots, may contain qualifiers
-        return version.matches("[\\w.\\-]+");
+        return VERSION_PATTERN.matcher(version).matches();
     }
 }
