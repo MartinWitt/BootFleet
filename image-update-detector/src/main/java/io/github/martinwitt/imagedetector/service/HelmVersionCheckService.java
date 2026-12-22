@@ -1,5 +1,6 @@
 package io.github.martinwitt.imagedetector.service;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -198,7 +199,7 @@ public class HelmVersionCheckService {
     private String parseLatestVersionFromStream(InputStream inputStream, String chartName)
             throws IOException {
         try (InputStreamReader reader = new InputStreamReader(inputStream);
-                java.io.BufferedReader buffered = new java.io.BufferedReader(reader, 16384)) {
+                BufferedReader buffered = new BufferedReader(reader, 16384)) {
 
             String latestVersion = null;
             boolean foundChart = false;
