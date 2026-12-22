@@ -44,6 +44,8 @@ public class MavenRepositoryClient {
      * @return File content as byte array
      */
     public byte[] fetchFile(String url) {
-        return restTemplate.getForObject(url, byte[].class);
+        return restTemplate
+                .exchange(url, org.springframework.http.HttpMethod.GET, null, byte[].class)
+                .getBody();
     }
 }
