@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 
@@ -72,9 +73,7 @@ public class HelmVersionCheckService {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(10000);
         factory.setReadTimeout(30000);
-        this.restTemplate =
-                new org.springframework.web.client.RestTemplate(
-                        new BufferingClientHttpRequestFactory(factory));
+        this.restTemplate = new RestTemplate(new BufferingClientHttpRequestFactory(factory));
     }
 
     private Yaml createYamlParser() {
