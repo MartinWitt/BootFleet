@@ -162,32 +162,35 @@ public class HelmVersionCheckService {
     private String fetchLatestChartVersionStreaming(String indexUrl, String chartName)
             throws IOException {
         try {
-            return restTemplate.execute(
-                    indexUrl,
-                    org.springframework.http.HttpMethod.GET,
-                    clientHttpRequest -> {},
-                    clientHttpResponse -> {
-                        String contentLength =
-                                clientHttpResponse.getHeaders().getFirst("Content-Length");
-                        if (contentLength != null) {
-                            try {
-                                long size = Long.parseLong(contentLength);
-                                if (size > MAX_INDEX_SIZE) {
-                                    logger.warn(
-                                            "Helm index.yaml too large ({}MB) from {}, skipping",
-                                            size / (1024 * 1024),
-                                            indexUrl);
-                                    return null;
+            return new org.springframework.web.client.RestTemplate()
+                    .execute(
+                            indexUrl,
+                            org.springframework.http.HttpMethod.GET,
+                            clientHttpRequest -> {},
+                            clientHttpResponse -> {
+                                String contentLength =
+                                        clientHttpResponse.getHeaders().getFirst("Content-Length");
+                                if (contentLength != null) {
+                                    try {
+                                        long size = Long.parseLong(contentLength);
+                                        if (size > MAX_INDEX_SIZE) {
+                                            logger.warn(
+                                                    "Helm index.yaml too large ({}MB) from {},"
+                                                            + " skipping",
+                                                    size / (1024 * 1024),
+                                                    indexUrl);
+                                            return null;
+                                        }
+                                    } catch (NumberFormatException e) {
+                                        logger.debug(
+                                                "Could not parse Content-Length from {}", indexUrl);
+                                    }
                                 }
-                            } catch (NumberFormatException e) {
-                                logger.debug("Could not parse Content-Length from {}", indexUrl);
-                            }
-                        }
 
-                        try (InputStream is = clientHttpResponse.getBody()) {
-                            return parseLatestVersionFromStream(is, chartName);
-                        }
-                    });
+                                try (InputStream is = clientHttpResponse.getBody()) {
+                                    return parseLatestVersionFromStream(is, chartName);
+                                }
+                            });
         } catch (Exception e) {
             logger.warn("Failed to fetch chart versions from {}: {}", indexUrl, e.getMessage());
             throw new IOException(
