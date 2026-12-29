@@ -181,8 +181,7 @@ public class MavenVersionMcpTools {
     public ArtifactExistsResult artifactExists(
             @McpToolParam(description = "Maven groupId (e.g., com.google.inject)", required = true)
                     String groupId,
-            @McpToolParam(description = "Maven artifactId (e.g., guice)", required = true)
-                    String artifactId) {
+            @McpToolParam(description = "Maven artifactId (e.g., guice)") String artifactId) {
 
         logger.info("Checking if artifact exists for {}:{}", groupId, artifactId);
         List<String> versions = metadataService.getAvailableVersions(groupId, artifactId);
