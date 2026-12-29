@@ -40,7 +40,12 @@ public class TurnLoggerAdvisor implements CallAdvisor, StreamAdvisor {
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest request, CallAdvisorChain chain) {
         ChatClientResponse response = chain.nextCall(java.util.Objects.requireNonNull(request));
-        var result = response.chatResponse().getResult();
+        var chatResponse = response.chatResponse();
+        if (chatResponse == null) {
+            log.warn("model returned no chat response");
+            return response;
+        }
+        var result = chatResponse.getResult();
         if (result == null) {
             log.warn("model returned no result");
             return response;
