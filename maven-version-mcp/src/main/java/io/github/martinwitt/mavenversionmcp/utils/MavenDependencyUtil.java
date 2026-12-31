@@ -129,10 +129,7 @@ public class MavenDependencyUtil {
      * @return true if the version appears to be valid, false otherwise
      */
     public static boolean isValidVersion(String version) {
-        if (version == null || version.trim().isEmpty()) {
-            return false;
-        }
         // Maven versions typically contain numbers and dots, may contain qualifiers
-        return version.matches("[\\w.\\-]+");
+        return version != null && !version.trim().isEmpty() && version.matches("[\\w.\\-]+");
     }
 }
