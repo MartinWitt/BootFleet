@@ -19,7 +19,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 public class McpOAuthFilter extends OncePerRequestFilter {
 
-    private static final Logger logger = LoggerFactory.getLogger(McpOAuthFilter.class);
+    private static final Logger mcpOAuthFilterLogger =
+            LoggerFactory.getLogger(McpOAuthFilter.class);
 
     static final String METADATA_PATH = "/.well-known/oauth-protected-resource";
 
@@ -44,7 +45,8 @@ public class McpOAuthFilter extends OncePerRequestFilter {
         }
 
         if (isProtectedPath(path) && !hasValidToken(request)) {
-            logger.warn("Rejected request to {} – missing or invalid bearer token", path);
+            mcpOAuthFilterLogger.warn(
+                    "Rejected request to {} – missing or invalid bearer token", path);
             response.setHeader(
                     "WWW-Authenticate",
                     "Bearer resource_metadata=\"" + properties.audience() + METADATA_PATH + "\"");
