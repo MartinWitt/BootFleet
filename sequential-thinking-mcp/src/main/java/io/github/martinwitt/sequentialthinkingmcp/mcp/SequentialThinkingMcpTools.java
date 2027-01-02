@@ -302,8 +302,7 @@ public class SequentialThinkingMcpTools {
                             + " hypotheses. Returns a branchId to pass into subsequent"
                             + " sequentialthinking calls for that branch.")
     public BranchThoughtResult branchThought(
-            @McpToolParam(description = "The thinking session ID", required = true)
-                    String sessionId,
+            String sessionId,
             @McpToolParam(description = "The thought number to branch from", required = false)
                     int branchFromThoughtNumber,
             @McpToolParam(
